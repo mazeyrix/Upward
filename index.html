@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Upward">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Upward</title>
+<meta name="claude:search" content="A calm, guided goal-setting app for individuals and married couples. People answer reflective questions about what is happening, what it costs them and why they want change, agree on a shared desired outcome, then set a vision, SMART goals and plans for loving God, loving themselves and loving others. It includes weekly and daily planning, a to-do list, tips for each goal area and short communication lessons. Similar to a life planner, marriage workbook or habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--card:light-dark(#ffffff,#1b1e21);--soft:light-dark(#f5efe6,#25221e);--ink:light-dark(#2b2a28,#efece7);--mut:light-dark(#7a736a,#aaa49b);--line:light-dark(#ebe2d4,#322e29);--band:light-dark(#f5efe6,#25221e);--btn:light-dark(#3f78b0,#8db6e3);--btnink:light-dark(#fff,#13202c);--peach:light-dark(#3f78b0,#8db6e3);--god:#6e9fd3;--self:#9cc7a7;--oth:#eaa5b5;--godS:light-dark(#edf3fa,#1c2530);--selfS:light-dark(#eef6f0,#1c2620);--othS:light-dark(#fcf0f3,#2a1e22);--hero:light-dark(#f5efe6,#25221e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.12;margin:0 0 .45em;font-weight:800;letter-spacing:-.025em}h3{font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.25;margin:0 0 .45em;font-weight:600}
+h1{font-size:clamp(32px,5.6vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:17px;font-weight:700}
+p{margin:0 0 .85em}a{color:inherit}button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
+.logo{font:800 22px 'Plus Jakarta Sans',system-ui,sans-serif;display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px 0}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav button{background:none;border:0;color:var(--mut);opacity:1;padding:10px 12px;border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap;font-weight:500}
+nav button.on{background:var(--soft);color:var(--btn);opacity:1}
+nav button{display:flex;align-items:center;gap:6px}nav svg{display:none}
+header{padding-top:env(safe-area-inset-top)}
+@media(max-width:700px){
+ nav{position:fixed;left:0;right:0;bottom:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:8}
+ nav button{flex-direction:column;gap:2px;color:var(--mut);opacity:1;font-size:12px;padding:6px 0;border-radius:12px;min-height:52px;justify-content:center}
+ nav button.on{background:var(--soft);color:var(--btn);font-weight:700}
+ nav svg{display:block}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ header .wrap{min-height:52px}
+}
+</style>
+<header><div class="wrap">
+<button class="logo" data-go="home" aria-label="Upward home"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="10" fill="#6e9fd3" opacity=".9"/><circle cx="14" cy="25" r="10" fill="#9cc7a7" opacity=".9"/><circle cx="26" cy="25" r="10" fill="#eaa5b5" opacity=".9"/></svg><span>Upward</span></button>
+<nav aria-label="Main"><button data-go="goals"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Goals</span></button><button data-go="sessions"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15.5l2.2 2.2 4.8-4.8"/></svg><span>Sessions</span></button><button data-go="todo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>To-do</span></button><button data-go="learn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>Learn</span></button><button data-go="prefs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button></nav></div></header>
+
+<style>
+.hero{background:var(--hero);color:var(--ink);padding:44px 0 52px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.hero p{font-size:18px;color:var(--mut);max-width:34em}
+.hero svg{width:100%;max-width:400px;display:block;margin:auto}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:280px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:12px 22px;min-height:46px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px var(--line)}
+.hero .btn{background:var(--btn);color:var(--btnink)}.hero .btn.ghost{background:var(--card);color:var(--btn);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.small{padding:8px 16px;min-height:40px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.link{background:none;border:0;padding:0;color:var(--btn);text-decoration:underline;cursor:pointer;font-weight:600}
+</style>
+<main id="view">
+<section class="hero"><div class="wrap"><div><h1>Love God. Love yourself. Love others.</h1><p>A calm, simple plan for a better life — and a better marriage.</p></div></div></section>
+</main>
+
+<style>
+.sec{padding:34px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 16px;box-shadow:0 1px 2px rgba(20,30,30,.04),0 6px 20px rgba(20,30,30,.04)}
+.soft{background:var(--soft);border:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.lead{font-size:18px;color:var(--mut)}
+.muted,.small{color:var(--mut)}.small{font-size:14px}
+.btn.small{color:var(--btnink);font-size:15px}.btn.ghost.small{color:var(--ink)}
+label.ql{display:block;font-weight:600;margin:18px 0 6px}
+textarea,input:not([type=checkbox]):not([type=range]),select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--card);min-height:46px}
+textarea{resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn);flex:none;margin:0}
+input[type=range]{width:100%;accent-color:var(--btn);min-height:44px}
+.who{display:inline-block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.pp.two{gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;font-weight:600}
+.opt.on{border-color:var(--btn);background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1.5px dashed var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px;text-align:start}
+.chip.on{border-style:solid;border-color:var(--btn);background:var(--soft)}
+.tip{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:18px}
+.say{font-size:18px;font-weight:600}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--c,var(--soft));color:#2b2a28;margin-inline-start:6px;vertical-align:2px}
+.toast{position:fixed;left:50%;bottom:22px;max-width:calc(100% - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+.toast.on{opacity:1}
+</style>
+
+<style>
+.jbar{background:var(--soft);padding:12px 0;position:sticky;top:60px;z-index:4}
+.phases{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-bottom:8px}
+.phases .on{color:var(--ink);font-weight:700}.phases .past{color:var(--btn)}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--btn);border-radius:9px}
+.step{padding:30px 18px 20px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin:28px 0 10px;flex-wrap:wrap}
+.teach{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;margin:18px 0}
+@media(max-width:720px){.teach{grid-template-columns:minmax(0,1fr)}}
+.areahead{border-radius:18px;padding:20px;margin:6px 0 16px;background:var(--s)}
+.areahead h2{margin:0 0 6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:14px 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fact b{display:block;font:800 28px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--btn);line-height:1.1;margin-bottom:4px}
+.fact cite{display:block;font-size:12.5px;color:var(--mut);font-style:normal;margin-top:6px}
+blockquote{margin:16px 0;padding:14px 18px;border-radius:14px;background:var(--soft);font-size:17px}
+blockquote cite{display:block;font-size:14px;color:var(--mut);font-style:normal;margin-top:4px}
+.bars{margin:14px 0}.bar{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.bar i{display:block;height:26px;border-radius:8px;background:var(--c)}
+.ladder{display:grid;gap:8px;margin:14px 0}
+.ladder div{border-radius:12px;padding:10px 14px;background:var(--soft)}
+.ladder b{display:inline-block;min-width:7.5em;color:var(--btn)}
+.six{padding-inline-start:1.2em}.six>li{margin:0 0 22px}.six h3{margin-bottom:6px}
+.warn{border:1.5px solid var(--peach);border-radius:16px;padding:16px;background:var(--card)}
+</style>
+
+<style>
+.pagehead{background:var(--hero);color:var(--ink);padding:30px 0 26px;border-bottom:1px solid var(--line)}
+.pagehead p{color:var(--mut);margin:0}
+.tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap;flex:none}
+.tabs button{border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--btn);color:var(--btnink);box-shadow:none}
+.vision{border-radius:20px;padding:20px;margin:26px 0 14px;background:var(--s)}
+.vision h2{margin:0 0 4px}
+.area{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 1px 2px rgba(20,30,30,.04),0 6px 20px rgba(20,30,30,.04)}
+.lay{font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 6px}
+.goal{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--bg)}
+.goal summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:48px}
+.goal summary::-webkit-details-marker{display:none}
+.goal .gt{font-weight:600;flex:1 1 12em}.goal .meta{font-size:13.5px;color:var(--mut)}
+.goal.done .gt{text-decoration:line-through;color:var(--mut)}
+.gbody{padding:0 14px 14px}
+.path{font-size:13px;color:var(--mut);margin:4px 0 0}
+.smart{display:flex;gap:3px}.smart span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--soft);color:var(--mut)}
+.smart span.y{background:var(--btn);color:var(--btnink)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+details.why summary{cursor:pointer;color:var(--btn);font-weight:600;min-height:36px;display:flex;align-items:center}
+.tips{background:var(--soft);border-radius:14px;padding:4px 16px;margin-top:14px}
+.tips summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tips li{margin:0 0 8px}
+.gl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.gl:last-child{border:0}
+.scroll{overflow-x:auto}
+details.acard{padding:0}details.acard>summary{list-style:none;cursor:pointer;padding:16px 44px 16px 18px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;position:relative;min-height:56px}
+details.acard>summary::-webkit-details-marker{display:none}
+details.acard>summary::after{content:'';position:absolute;right:20px;top:24px;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+details.acard[open]>summary::after{transform:rotate(-135deg);top:28px}
+.an{font:700 19px 'Plus Jakarta Sans',system-ui,sans-serif}.ac{font-size:13.5px;color:var(--mut)}.av{flex-basis:100%;font-size:14.5px;color:var(--mut)}
+.abody{padding:0 18px 18px}
+details.addg{margin:14px 0 4px}details.addg>summary{list-style:none;display:inline-flex}details.addg>summary::-webkit-details-marker{display:none}
+details.addg[open]>summary{margin-bottom:10px}
+.goalform{display:grid;gap:8px}
+.more{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px}
+details.how{background:var(--soft);border-radius:16px;padding:4px 16px;margin:22px 0 4px}details.how summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.plancard{display:block}
+.gm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin:10px 0;text-align:center;font-size:13.5px;line-height:1.3}
+.gm>div:not(.gm-ar){border-radius:12px;padding:9px 6px;border:1.5px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:3px}
+.gm b{font-weight:700}.gm span{color:var(--mut);font-size:12.5px}.gm em{font-style:normal;font-size:11.5px;color:var(--btn);font-weight:700}
+.gm-top{grid-column:1/-1;background:var(--soft)}.gm-v{background:var(--soft)}
+.gm-g{background:light-dark(#e3f0ea,#192a23);border-color:light-dark(#9cc7a7,#3f6b58)!important}
+.gm-s{background:light-dark(#eeedfb,#22223a);border-color:light-dark(#9b96d6,#4a4785)!important}
+.gm-ar{color:var(--mut);font-size:15px;line-height:1;padding:3px 0}
+@media(max-width:420px){.gm{gap:0 5px;font-size:12px}.gm span{font-size:11px}.gm>div:not(.gm-ar){padding:7px 4px}}
+.whybox{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0 4px}
+.approach{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:center}.approach svg{width:100%;max-width:340px;display:block;margin:auto}
+@media(max-width:720px){.approach{grid-template-columns:minmax(0,1fr)}.approach svg{max-width:220px}}
+.checks{list-style:none;padding:0;margin:14px 0}.checks li{padding:6px 0 6px 30px;position:relative}.checks li::before{content:'✓';position:absolute;left:4px;color:var(--btn);font-weight:800}
+.back{background:none;border:0;color:var(--btn);opacity:1;padding:0;margin:0 0 6px;cursor:pointer;font-weight:600;min-height:34px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}.sgrid .card{margin:0}
+.sess .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.sess h3{margin:0}
+.st{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}.sess.done{background:var(--soft);border-color:transparent}.sess.done .st{color:var(--btn)}
+.goal .pl{flex-basis:100%;font-size:14px;color:var(--mut)}
+.pair{border:1.5px dashed var(--line);border-radius:22px;padding:4px 12px 10px;margin:16px 0}
+.pairlab{font-size:13.5px;font-weight:600;color:var(--mut);margin:8px 4px 0;text-align:center}
+.pairgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 14px;align-items:start}
+@media(max-width:700px){.pair{padding:2px 8px 8px;margin:14px -6px}}
+.glab{font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 2px}
+details.newarea{margin:2px 0 6px}details.newarea>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center}details.newarea>summary::-webkit-details-marker{display:none}.areaform{margin:4px 0 10px}
+details.cal{position:relative}details.cal>summary{list-style:none;cursor:pointer;color:var(--btn);font-weight:600;text-decoration:underline;min-height:36px;display:flex;align-items:center}details.cal>summary::-webkit-details-marker{display:none}
+.calopts{display:flex;gap:14px;flex-wrap:wrap;padding:4px 0 6px}
+.stepn{display:none;font-size:14px;font-weight:700;margin-bottom:8px}
+@media(max-width:700px){.phases{display:none}.stepn{display:block}body[data-view=start] nav,body[data-view=newgoal] nav{display:none}body[data-view=start],body[data-view=newgoal]{padding-bottom:0}
+ body[data-view=start] .foot,body[data-view=newgoal] .foot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:0;border-top:1px solid var(--line)}}
+.banner{margin-top:14px;background:var(--soft);border:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:16px 18px}.banner>div{flex:1 1 15em}.banner h3{margin-bottom:2px}.banner p{margin:0;font-size:15px;color:var(--mut)}
+.vision h2{font-size:24px}.vision{padding:14px 18px;margin:24px 0 10px}
+.whyline{margin:18px 0 0;padding:12px 16px;border-radius:14px;background:var(--soft);font-size:15px}
+@media(max-width:700px){.pagehead{padding:20px 0 16px}.pagehead h1{font-size:34px;margin-bottom:2px}.tabs{margin-top:12px}.hero{padding:30px 0 36px}}
+.count{font-weight:700;color:var(--mut);font-size:15px}.count.all{color:var(--btn)}
+details.evald{margin-top:10px}
+.evalbox{background:var(--soft);border-radius:14px;padding:4px 14px 12px;margin:14px 0 4px}
+.opt.small-opt{padding:8px 14px;min-height:42px;font-size:15px}
+table.week{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+.week th,.week td{padding:6px;border-bottom:1px solid var(--line);text-align:center}
+.week th:first-child,.week td:first-child{text-align:start;min-width:12em}
+.week td.today{background:var(--soft)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;font-size:13.5px;color:var(--mut)}
+</style>
+
+<footer><div class="wrap"><p><b>Educational only — not professional advice.</b> You are responsible for your own choices. <button class="link" data-go="prefs">Full disclaimer</button></p><p>In danger or crisis? Call 911, or call or text 988 (US). Domestic violence hotline: 1-800-799-7233.</p></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='rooted-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const weekStart=d=>{const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x};
+const wkey=d=>'W'+dkey(weekStart(d));
+const mkey=d=>'M'+d.getFullYear()+'-'+pad(d.getMonth()+1);
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>s?parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtT=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const fmtDue=s=>{if(!s)return '';const t=today(),k=dkey(t),n=new Date(t);n.setDate(n.getDate()+1);if(s===k)return 'Today';if(s===dkey(n))return 'Tomorrow';const d=parseD(s);return d.toLocaleDateString(undefined,d.getFullYear()===t.getFullYear()?{weekday:'short',month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'})};
+const calMenu=(g,a)=>g||a?`<details class="cal"><summary>Add to calendar</summary><div class="calopts">${a}${g}</div></details>`:'';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function fresh(){return{v:1,updated:0,mode:'',names:['',''],agree:false,halt:{},a:{},outcome:'',step:0,ready:[5,5],obj:{},concerns:[],firstPlan:'',done:false,bigv:{},areav:{},
+goals:[{id:'plan-week',cat:'plan',title:'Weekly planning every Sunday, about 30 minutes',freq:'weekly',owner:'both',measure:'Checked off each week',plan:'Sunday evening after dinner, at the kitchen table, with this app open.',end:'',real:true,status:'active',evals:[]},{id:'plan-day',cat:'plan',title:'Daily planning every morning, about 5 minutes',freq:'daily',owner:'both',measure:'Checked off each day',plan:'Right after morning prayer, before I check my phone.',end:'',real:true,status:'active',evals:[]}],
+alarm:10,partner:{},sess:{day:{},week:{},month:{},year:{}},month:{},year:{},custom:[],areaRel:{},todos:[],log:{},week:{},day:{},lessons:{},planTab:'today',goalTab:'active'}}
+function migrate(){S.sess=S.sess||{};['day','week','month','year'].forEach(t=>{S.sess[t]=S.sess[t]||{}});(S.goals||[]).forEach(g=>{if(!g.status)g.status=g.done?'done':'active';if(!g.evals)g.evals=[]})}
+let S=fresh();
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)return j}catch(e){}return null}
+let dbRef=null,dbReady=false,pushT;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(dbRef&&dbReady){clearTimeout(pushT);pushT=setTimeout(()=>{dbRef.set({json:JSON.stringify(S),updated:S.updated}).catch(()=>{})},900)}}
+async function connectDb(){try{const c=self.claude;if(!c||!c.use)return;const db=await c.use('db');if(!db)return;const u=await c.use('user');if(!u)return;const id=await u.id();if(!id)return;
+ const ref=db.doc('data/users/'+id+'/main');const snap=await ref.get();const d=snap.exists?snap.data():null;
+ if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
+ dbRef=ref;dbReady=true;
+ if(d&&d.updated>(S.updated||0)){try{S=Object.assign(fresh(),JSON.parse(d.json));migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}catch(e){}}
+ else if(S.updated&&(!d||d.updated<S.updated))ref.set({json:JSON.stringify(S),updated:S.updated}).catch(()=>{});
+}catch(e){}}
+
+const couple=()=>S.mode==='couple';
+const people=()=>couple()?[0,1]:[0];
+const nm=p=>esc(S.names[p]||(couple()?(p?'Spouse 2':'Spouse 1'):'You'));
+const get=(id,p)=>(S.a[id]&&S.a[id][p])||'';
+const outc=()=>S.outcome||get('o1',0)||'';
+const outText=()=>esc(outc()||'the life you want');
+function deepWhy(p){for(const k of['w4','w3','w2','w1']){const v=get(k,p);if(v)return v}return ''}
+function setPath(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(o[k]==null||typeof o[k]!=='object')o[k]={};o=o[k]}o[ks[ks.length-1]]=val}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+function field(id,label,ph){const pp=people();return `<label class="ql" for="${id}-0">${label}</label><div class="pp ${pp.length>1?'two':''}">${pp.map(p=>`<div>${pp.length>1?`<span class="who">${nm(p)}</span>`:''}<textarea id="${id}-${p}" data-k="a.${id}.${p}" rows="3" placeholder="${ph||''}">${esc(get(id,p))}</textarea></div>`).join('')}</div>`}
+const opt=(k,v,l)=>`<button class="opt ${S[k]===v?'on':''}" aria-pressed="${S[k]===v}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`;
+
+const VENN=`<svg viewBox="0 0 400 370" role="img" aria-label="Three overlapping circles labeled God, Yourself and Others, with a heart where they meet"><g opacity=".92"><circle cx="200" cy="132" r="108" fill="#6e9fd3"/></g><g opacity=".8"><circle cx="138" cy="236" r="108" fill="#9cc7a7"/></g><g opacity=".8"><circle cx="262" cy="236" r="108" fill="#eaa5b5"/></g><g font-family="Plus Jakarta Sans,system-ui,sans-serif" font-weight="700" fill="#2b2a28" font-size="22" text-anchor="middle"><text x="200" y="88">God</text><text x="100" y="290">Yourself</text><text x="300" y="290">Others</text></g><path d="M200 226c-4-4-26-18-26-33a13 13 0 0 1 26-5a13 13 0 0 1 26 5c0 15-22 29-26 33z" fill="#fff"/></svg>`;
+
+const RELS=[
+{id:'god',n:'Loving God',s:'var(--godS)',c:'var(--god)',cats:['spiritual'],vph:'I feel close to my Heavenly Father and the Savior, and I bring Them into everything I do.',why:'It is the first great commandment, and it is the root of every other relationship. Without a deep relationship with God, none of your other relationships — including the one with yourself — work as well.'},
+{id:'self',n:'Loving yourself',s:'var(--selfS)',c:'var(--self)',cats:['physical','intellectual','emotional'],vph:'I respect myself, take care of myself and have energy to give.',why:'If you feel down on yourself, you become more self-conscious and take things personally — even when no one meant to hurt you. Love yourself equally: not less than others, not more.'},
+{id:'others',n:'Loving others',s:'var(--othS)',c:'var(--oth)',cats:['social','temporal'],vph:'My home is full of peace, and the people around me feel loved and served.',why:'If you only focus on yourself and God, life starts to feel dull and lonely. Loving others brings vibrancy and purpose — and helps you forget yourself, which brings you even closer to God and to yourself.'}];
+
+const CATS={
+spiritual:{n:'Spiritual',rel:'god',vph:'A home where we pray, study and worship together.',why:'Spiritual goals are how you grow your relationship with God. Pick a few that fit you, or make your own.',
+ ex:['Pray every morning and night','Read the Book of Mormon every day','Go to church every Sunday and take the sacrament','Go to the temple every week','Go to the temple once a month','Do Come, Follow Me each week','Hold Family Home Evening each week','Pray together as a couple every night','Read scriptures together as a family each day'],
+ tips:['Pray before you pick up your phone in the morning.','Keep your scriptures where you will see them — the nightstand or your phone home screen.','Tie study to something you already do, like breakfast or bedtime.','Couple prayer can be short. Kneel together and take turns.'],note:''},
+physical:{n:'Physical',rel:'self',vph:'A healthy, strong body with energy for my family.',why:'Your body and spirit are linked. When you are tired, hungry, thirsty or never moving, everything feels harder — including patience with the people you love. Food, water, exercise, sleep and breath are the basics.',
+ ex:['Drink 8 cups of water a day','Exercise for 30 minutes 4 times a week','In bed by 10:30 every night','Eat a vegetable with lunch and dinner each day','5 minutes of slow breathing each morning','Walk together after dinner each week'],
+ tips:['Start your day with a full glass of water.','Keep the same bedtime and wake time, even on weekends.','Pick exercise you enjoy — you will keep doing it.','Slow breathing: in for 4 counts, out for 6, for two minutes.'],note:'Talk to your doctor before starting a new diet, supplement or exercise program, especially if you have a health condition.'},
+intellectual:{n:'Intellectual',rel:'self',vph:'I am always learning, growing and working toward something I care about.',why:'Always be working toward something. When life gets dull, boredom turns into irritation — and irritation turns into fights. Learning, growing and having interests bring joy and lower stress.',
+ ex:['Read 20 pages of a good book a day','Learn a new skill (an instrument, a language, a trade)','Take a class this semester','Work on a personal project each week','Listen to an uplifting talk or podcast each day','Learn something new together each month'],
+ tips:['Carry a book or audiobook so you reach for it instead of scrolling.','Pick one skill for 90 days before switching.','Teach what you learn to someone — it makes it stick.'],note:''},
+emotional:{n:'Emotional',rel:'self',vph:'I feel at peace with who I am and can calm myself when life gets hard.',why:'No one else is in charge of regulating your emotions — that is your job, not your spouse’s. When you learn how you talk to yourself and how to calm yourself down, you take things less personally and have more love to give.',
+ ex:['Write down 3 things I did well each night','Catch one harsh thought about myself and rewrite it each day','Take a 20-minute break to calm down before a hard talk','Name my feeling before I react','Journal for 5 minutes each day','Ask “Is this permanent, everywhere, all me?” when I feel low'],
+ tips:['Talk to yourself the way you would talk to a good friend.','Name it: “I’m feeling ___ because ___.” Naming a feeling helps it settle.','If your heart is racing, take a 20-minute break before you keep talking.'],note:'If sadness, anxiety or anger stays with you or feels out of control, please reach out to a licensed mental health professional.'},
+social:{n:'Social',rel:'others',vph:'My spouse, kids and friends feel loved, and I help the people around me come unto Christ.',why:'Social goals can be for anyone: your spouse, your kids, your friends, or helping people on the covenant path through missionary work, temple and family history, ministering and your calling. They can be big habits, like a weekly date, or very specific, like “I will not yell.”',
+ groups:[['Spouse',['Weekly date night (quality time)','Plan one love language for my spouse each day','Hug my spouse as soon as I get home each day','I will not yell — I will take a break instead','Give my spouse one sincere compliment each day','Do one chore my spouse usually does each week','Leave a note or small gift each week','Take the conversation skills class in this app']],
+  ['Kids & family',['One-on-one time with each child each week','Family dinner without phones 5 nights a week']],
+  ['Friends',['Play pickleball with friends once a week','Reach out to one friend each week']],
+  ['Covenant path',['Share a message about Christ with a friend each month','Invite someone to church or an activity each month','Do family history for 30 minutes each week','Take family names to the temple each month','Reach out to my ministering families each month','Prepare for my calling one hour each week','Pray for missionary opportunities each day','Write to a missionary each week']]],
+ tips:['Ask your spouse which love language means the most to them — then plan it.','Put date night on the calendar like any other appointment.','Greet each other warmly when you come home. The first minute sets the tone.','Repair fast: a sincere “I’m sorry, I was wrong” goes a long way.','Invite, don’t pressure — the choice to follow Christ is always theirs.','Start family history with your own parents and grandparents.'],note:''},
+temporal:{n:'Temporal',rel:'others',vph:'Our money and home are organized, and we are working toward our first house.',why:'Money stress and household chaos get between you and the people you love. When you have a plan, life stops feeling like chaos. Temporal goals can be about learning (budgeting, business, buying a home) or doing — and your to-do list lives here too.',
+ ex:['Make a monthly budget together','15-minute money check-in each week','Save a $1,000 emergency fund','Pay off one debt','Learn how to buy a home','Work on my business 5 hours each week','15-minute home reset each night'],
+ tips:['Give every dollar a job before the month starts.','Hold a short, calm money meeting each week — not in the middle of a disagreement.','Write to-dos down so they stop circling in your head.','Do the hardest task first.'],note:'Talk to a qualified financial, tax or legal professional before big money decisions.'}};
+Object.values(CATS).forEach(c=>{if(c.groups)c.ex=c.groups.flatMap(g=>g[1])});
+const FREQ=[['daily','Every day'],['weekdays','Weekdays'],['sunday','Sundays'],['weekly','Each week'],['monthly','Each month'],['once','One time']];
+const freqL=f=>(FREQ.find(x=>x[0]===f)||FREQ[2])[1];
+const ownL=o=>o==='both'?'Together':nm(+o);
+const guess=t=>/sunday/i.test(t)?'sunday':/every (day|morning|night)|each (day|morning|night)|a day\b|daily|nightly/i.test(t)?'daily':/month/i.test(t)?'monthly':/save|pay off|learn how|take a class/i.test(t)?'once':'weekly';
+const C=k=>CATS[k]||(S.custom||[]).find(x=>x.id===k)||{n:'Other',ex:[],tips:[],why:'',vph:'',note:''};
+const areaRel=k=>(S.areaRel||{})[k]||(CATS[k]?CATS[k].rel:((S.custom||[]).find(x=>x.id===k)||{}).rel)||'others';
+const effRel=g=>g.cat==='plan'?null:(g.rel||areaRel(g.cat));
+const relById=id=>RELS.find(r=>r.id===id);
+const relOf=cat=>cat==='plan'?null:relById(areaRel(cat));
+const relOfG=g=>g.cat==='plan'?null:relById(effRel(g));
+const areasIn=(rid,withGoals=true)=>{const a=Object.keys(CATS).filter(k=>areaRel(k)===rid).concat((S.custom||[]).filter(c=>areaRel(c.id)===rid).map(c=>c.id));if(withGoals)S.goals.forEach(g=>{if(g.cat!=='plan'&&g.status!=='done'&&effRel(g)===rid&&!a.includes(g.cat))a.push(g.cat)});return a};
+const goalsInR=(k,rid,st='active')=>S.goals.filter(g=>g.cat===k&&g.status===st&&effRel(g)===rid);
+const relLab=i=>i===0?'First and great commandment':'Second commandment · equal and together';
+const PAIRLAB='“Love thy neighbour as thyself” — love yourself and others equally. All three help each other.';
+const REL_LOVE={god:'God',self:'Myself',others:'Others'};
+
+/* ---------- Journey: the sales circle ---------- */
+const PH=['Approach','Understand','Acknowledge','Goal & plan','Trial close','Close'];
+const UQ={
+god:{t:'Loving God — where are you now?',i:'Let’s start with your relationship with God. Be honest — there are no wrong answers.',qs:[['gS','What does your relationship with God look like right now? Think about prayer, scripture, church and how close you feel.'],['gP','What’s been the hardest part? What gets in the way?'],['gI','How has that affected you — your peace, your marriage, your family?']]},
+self:{t:'Loving yourself — where are you now?',i:'Now you: your body, your mind and your heart.',qs:[['sS','How are you doing right now? Think about sleep, food and exercise, learning and growing, and how you talk to yourself.'],['sP','What’s been the hardest part? How often does it happen, and how do you feel when it does?'],['sI','What is it costing you? How does it affect the way you treat the people you love?']]},
+others:{t:'Loving others — where are you now?',i:'Now the people around you — your marriage, family and friends — plus money and home.',qs:[['oS','Walk us through your relationships right now. What has this last month felt like?'],['oP','What’s been the hardest part? How often does it happen, and how do you feel when it does?'],['oI','What is it costing you — your peace, your sleep, your marriage, your kids?'],['oI2','If nothing changes, what will life look like a year from now?']],tip:'Don’t jump to fixing anything yet. The clearer the problem is, the more the change will mean to you.'}};
+const ACKMSG={god:'Wherever you are with God right now, He knows you — and wanting to be closer to Him is already a step toward Him.',self:'Anyone carrying what you described would feel the same way. You’re not wrong for feeling it, and you’re not alone.',others:'Relationships take a lot, and it’s clear how much you care. The fact that you’re here means you haven’t given up.'};
+const STEPS=[
+{id:'approach',ph:0,r:stApproach,nonext:1},
+{id:'setup',ph:0,r:stSetup},
+{id:'ice',ph:0,q:{t:'Let’s start with something good',i:'Before the harder questions, take a breath.',qs:[['e1','What’s something good in your life right now?'],['e2','What’s one thing you appreciate about someone you love — or about your spouse?']]}},
+{id:'uGod',ph:1,q:UQ.god},{id:'uSelf',ph:1,q:UQ.self},{id:'uOthers',ph:1,q:UQ.others},
+{id:'aGod',ph:2,r:()=>stAckR('god')},{id:'aSelf',ph:2,r:()=>stAckR('self')},{id:'aOthers',ph:2,r:()=>stAckR('others')},
+{id:'same',ph:2,r:stSame},
+{id:'gIntro',ph:3,r:stGIntro},
+{id:'gGod',ph:3,r:()=>stGoalR('god')},{id:'gSelf',ph:3,r:()=>stGoalR('self')},{id:'gOthers',ph:3,r:()=>stGoalR('others')},
+{id:'gSess',ph:3,r:stTeachPlan},
+{id:'trial',ph:4,r:stTrial,nonext:1},
+{id:'concern',ph:4,r:stConcern,nonext:1},
+{id:'close',ph:5,r:stClose,nonext:1}];
+const IX=id=>STEPS.findIndex(s=>s.id===id);
+
+function stApproach(){return `<div class="approach"><div>${VENN}</div><div><p class="who">Welcome to Upward</p><h2>What if life — and your marriage — felt peaceful, close and full of purpose again?</h2>
+<p class="lead">Most people try to fix things by trying harder. Upward helps you do something different: grow in three relationships that feed each other — with God, with yourself and with others.</p>
+<ul class="checks"><li>See honestly where you are right now</li><li>Find what you really want, and why</li><li>Make a simple goal and plan in each area</li><li>Put it on your calendar and actually do it</li></ul>
+<p class="muted">About 15 minutes. Free. Private to you. The choice is always yours.</p>
+<div class="row"><button class="btn" data-act="next">Let’s begin</button></div></div></div>`}
+
+function stSetup(){const H=[['h','Hungry'],['a','Angry'],['l','Lonely'],['t','Tired']],any=H.some(([k])=>S.halt[k]);return `<h2>Before we start</h2>
+<h3>Who is doing this?</h3><div class="opts">${opt('mode','single','Just me')}${opt('mode','couple','My spouse and me, together')}</div>
+${S.mode?`<div class="two">${people().map(p=>`<div><label class="ql" for="nm${p}">${couple()?(p?'Spouse 2’s first name':'Spouse 1’s first name'):'Your first name'}</label><input id="nm${p}" data-k="names.${p}" value="${esc(S.names[p])}" autocomplete="given-name"></div>`).join('')}</div>${couple()?`<p class="tip">Sit side by side. Each of you answers in your own box. Listen without correcting — there are no wrong answers.</p>`:''}`:''}
+<h3 style="margin-top:22px">Is now a good time?</h3><p class="small">Hard conversations go better when no one is hungry, angry, lonely or tired. Is anyone right now…</p>
+<div class="opts">${H.map(([k,l])=>`<label class="check opt" style="display:inline-flex"><input type="checkbox" data-k="halt.${k}" data-rr="1" ${S.halt[k]?'checked':''}> <span>${l}</span></label>`).join('')}</div>
+${any?`<p class="tip">That’s okay. Grab a snack, take a walk, or come back tomorrow — your answers are saved.</p>`:''}
+<div class="warn" style="margin-top:22px"><h3>Please read: educational only</h3><p>Upward is a tool for personal growth. It is <b>not</b> therapy, counseling, medical, mental health, legal or financial advice, and it doesn’t replace a licensed professional. The ideas come from personal study and experience — take what helps and leave the rest.</p><p>If you are in danger, being hurt, or thinking about harming yourself or someone else, stop here and get help now: call 911 or your local emergency number, call or text 988 (US), or call the National Domestic Violence Hotline at 1-800-799-7233.</p>
+<label class="check"><input type="checkbox" id="agree" data-k="agree" ${S.agree?'checked':''}> <span>I understand that Upward is educational only, that I’m responsible for my own choices, and I agree to the <button class="link" data-go="prefs">full disclaimer</button>.</span></label></div>`}
+
+function qStep(q){return `<h2>${q.t}</h2><p class="lead">${q.i}</p>${q.qs.map(([id,l])=>field(id,l)).join('')}${q.tip?`<p class="tip">${q.tip}</p>`:''}`}
+
+function stAckR(rid){const r=relById(rid),Q=UQ[rid].qs,c=couple();
+ const sum=p=>Q.filter(([id])=>get(id,p)).map(([id])=>`<p style="margin:0 0 8px">${esc(get(id,p))}</p>`).join('')||'<p class="small" style="margin:0">Nothing written yet — you can go back and add more.</p>';
+ return `<div class="areahead" style="--s:${r.s}"><span class="who">Acknowledge</span><h2>${r.n}</h2></div>
+<h3>So what we’re hearing is…</h3><div class="${c?'two':''}">${people().map(p=>`<div class="card">${c?`<h3>${nm(p)}</h3>`:''}${sum(p)}</div>`).join('')}</div>
+<div class="card soft"><p style="margin:0"><b>That makes sense.</b> ${ACKMSG[rid]}</p></div>
+${field('ack_'+rid,'Did we get that right? Anything to add?','Anything we missed…')}
+${c?`<div class="tip"><b>Acknowledge each other.</b> Take turns: “So what I’m hearing is… is that right?” Then, “I can understand why you feel that way.”</div>`:''}
+<h3 style="margin-top:26px">Where do you want to go?</h3><p class="muted" style="margin-bottom:0">Picture each area going well. What does it look like — and why does it matter to you?${c?' Write it together.':''} This is your vision.</p>
+${areasIn(rid,false).map(k=>`<label class="ql" for="ov-${k}">${esc(C(k).n)} vision</label><textarea id="ov-${k}" rows="2" data-k="areav.${k}" placeholder="${esc(C(k).vph)}">${esc(S.areav[k])}</textarea>`).join('')}`}
+
+function stSame(){const c=couple(),V=Object.keys(CATS).concat((S.custom||[]).map(x=>x.id)).filter(k=>S.areav[k]);return `<h2>${c?'You want the same thing':'Your vision, all together'}</h2><p class="lead">${c?'Look at what you wrote together. You’re on the same team — the problem is the opponent, not each other.':'Here’s what you said you want.'}</p>
+<div class="card">${V.map(k=>`<p style="margin:0 0 10px"><span class="who">${esc(C(k).n)}</span><br>${esc(S.areav[k])}</p>`).join('')||'<p class="small" style="margin:0">No visions written yet — you can go back and add them.</p>'}</div>
+<label class="ql" for="outcome">Now put it in one sentence — your whole-life vision${c?', together':''}</label>
+<textarea id="outcome" data-k="outcome" rows="2" placeholder="${c?'A peaceful home where we feel close to God and to each other.':'A peaceful life where I feel close to God and to the people I love.'}">${esc(S.outcome)}</textarea>`}
+
+function stGIntro(){return `<h2>You know where you are and where you want to go. Now: how.</h2>
+<div class="teach"><div>${VENN}</div><div><p>Grow in three relationships — with <b>God</b>, with <b>yourself</b> and with <b>others</b>. Love God first; then love yourself and others equally. They blend together, so you need all three at the same time.</p>
+<blockquote>“Thou shalt love the Lord thy God with all thy heart… And the second is like unto it, Thou shalt love thy neighbour as thyself.”<cite>Matthew 22:37–39</cite></blockquote></div></div>
+<h3>Each goal needs three things</h3><div class="ladder"><div><b>Vision</b> What it looks like, and why — <em>you just wrote these</em></div><div><b>Goal</b> What exactly, and by when — <em>Walk 30 minutes, 5 days a week, through March 31</em></div><div><b>Plan</b> How, when and where — <em>6:30 am with my neighbor; shoes by the door the night before</em></div></div>
+<p class="small">Next, you’ll make one to three goals in each vision area. Not sure how to do something yet? Make your first goal a learning goal — research it, read a book or find a coach.</p>`}
+
+function stGoalR(rid){const r=relById(rid),cats=areasIn(rid,false),G=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid),c=couple();
+ return `<div class="areahead" style="--s:${r.s}"><span class="who">Goal &amp; plan</span><h2>${r.n}</h2><p style="margin:0">${r.why}</p></div>
+${G.length?`<h3>Your goals</h3>${G.map(g=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="flex:1 1 12em">${esc(g.title)}</b>${catTag(g)}</div><p class="small" style="margin:4px 0 0">${g.end?'By '+fmtD(g.end)+' · ':''}${g.plan?'Plan: '+esc(g.plan):'No plan yet'}</p><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`).join('')}`:''}
+<div class="card"><h3>${G.length?'Add another goal (optional)':'Make a goal'}</h3><p class="small">One to three goals in each vision area is plenty.</p>
+<label class="ql" for="ngt-${rid}" style="margin-top:8px">Goal — what exactly will ${c?'we':'I'} do?</label><input id="ngt-${rid}" placeholder="${rid==='god'?'Pray together every night':rid==='self'?'Walk 30 minutes, 4 days a week':'Date night every Friday'}">
+<p class="small" style="margin:10px 0 2px">Or tap an idea:</p><div class="chips"><button class="chip on" data-act="obLearn" data-v="${rid}">Not sure how? Learn how first</button>${cats.flatMap(k=>C(k).ex.slice(0,4).map(e=>`<button class="chip" data-act="obIdea" data-v="${rid}" data-cat="${k}" data-t="${esc(e)}">${esc(e)}</button>`)).join('')}</div>
+<div class="two"><div><label class="ql" for="ngc-${rid}">Goal area</label><select id="ngc-${rid}">${cats.map(k=>`<option value="${k}">${esc(C(k).n)}</option>`).join('')}</select></div><div><label class="ql" for="nge-${rid}">Finish by</label><input type="date" id="nge-${rid}"></div></div>
+<label class="ql" for="ngp-${rid}">Plan — how, when and where?</label><textarea id="ngp-${rid}" rows="2" placeholder="Every night at 9:45, by our bed, with a phone reminder."></textarea>
+<div class="row"><button class="btn" data-act="obadd" data-v="${rid}">Add this goal</button></div></div>`}
+function obAdd(rid,quiet){const t=document.getElementById('ngt-'+rid);if(!t||!t.value.trim()){if(!quiet)toast('Write your goal first');return false}
+ const cat=document.getElementById('ngc-'+rid).value,title=t.value.trim();if(S.goals.some(g=>g.title===title&&g.status==='active'))return true;
+ const g={id:uid(),cat,title,freq:guess(title),owner:couple()?'both':'0',measure:'',plan:document.getElementById('ngp-'+rid).value.trim(),end:document.getElementById('nge-'+rid).value,real:true,who:'',status:'active',evals:[]};if(areaRel(cat)!==rid)g.rel=rid;S.goals.push(g);save();if(!quiet){render();toast('Goal added')}return true}
+
+function stTeachPlan(){const o=outText();return `<h2>The one goal that makes every other goal work</h2><p class="lead">Planning sessions — daily, weekly, monthly and yearly. Without a set time to look at your goals, even good goals fade. With one, you always know what’s next — and life stops feeling like chaos.</p>
+<div class="two"><div class="card"><h3>Weekly planning · about 30 min</h3><p>Once a week (Sunday works well): look back at last week, set or adjust goals in all three vision areas, put them on the calendar, and plan date night and love languages.</p></div><div class="card"><h3>Daily planning · about 5 min</h3><p>Each morning, answer three questions: How will I love God today? How will I love myself? How will I love others? Then plan your day and check your to-do list. Each night, check in on how it went.</p></div></div>
+<h3>What the research says</h3><div class="facts">
+<div class="fact"><b>~90%</b>of studies in an early review found specific, challenging goals beat easy goals, “do your best” or no goals.<cite>Locke and colleagues, 1981; Locke &amp; Latham, 2002</cite></div>
+<div class="fact"><b>43% → 76%</b>of people were at least halfway to their goal in 4 weeks when they wrote goals and actions down and sent a weekly progress report to a friend.<cite>Gail Matthews, Dominican University, 2015</cite></div>
+<div class="fact"><b>94 studies</b>show that “if-then” plans — when, where and how — give a medium-to-large boost to reaching goals.<cite>Gollwitzer &amp; Sheeran, 2006</cite></div>
+<div class="fact"><b>86% vs 33%</b>Newlyweds still married six years later had turned toward each other’s bids for connection 86% of the time. Those who divorced: 33%.<cite>John Gottman, The Gottman Institute</cite></div>
+<div class="fact"><b>#1</b>In a study of 4,500+ couples, arguments about money predicted divorce more strongly than any other type of disagreement.<cite>Dew, Britt &amp; Huston, Family Relations, 2012</cite></div></div>
+<blockquote>“When performance is measured, performance improves. When performance is measured and reported, the rate of improvement accelerates.”<cite>Thomas S. Monson, October 1970 general conference, sharing a principle of industrial management</cite></blockquote>
+<h3>The cost — and the benefit</h3>
+<div class="bars"><div class="bar"><span>Cost</span><i style="width:30%;--c:var(--line)"></i></div><div class="bar"><span>Benefit</span><i style="width:100%;--c:var(--self)"></i></div></div>
+<div class="two"><div class="card soft"><h3>What it costs</h3><p>About an hour a week (30 minutes on Sunday plus 5 minutes a day), the effort of starting, and a little pride — admitting things could be better.</p></div><div class="card soft"><h3>What you get</h3><p>A real path toward <b>${o}</b>. Less stress because you have a plan. And if you’re married, two people pulling the same direction.</p></div></div>
+<blockquote>“For which of you, intending to build a tower, sitteth not down first, and counteth the cost?”<cite>Luke 14:28</cite></blockquote>
+<p class="small">Only you can weigh the cost and the benefit. What matters is how it looks to you.</p>`}
+
+
+
+function stTrial(){const pp=people();return `<h2>How would this feel?</h2><p class="lead">Just your honest opinion — nothing to decide yet.</p>
+${field('t1','How will it feel when you’ve reached these goals?')}
+${field('t2','How would this help your life — and your family?')}
+${field('t3','What would that mean to you?')}
+<label class="ql">How ready are you to start, from 1 to 10?</label>${pp.map(p=>`<div>${pp.length>1?`<span class="who">${nm(p)}</span> `:''}<b><output id="ready${p}Out">${S.ready[p]||5}</output> / 10</b><input type="range" id="ready${p}" aria-label="Readiness ${nm(p)}" min="1" max="10" data-k="ready.${p}" value="${S.ready[p]||5}"></div>`).join('')}
+${field('t4','Why not a lower number?','What’s already pulling you toward this?')}
+<div class="card soft" style="margin-top:22px"><h3>Have a question or concern?</h3><p class="small">That’s normal — it means you’re taking this seriously. Tap one to talk it through.</p><div class="chips">${CONCERNS.map(x=>`<button class="chip" data-act="ask" data-v="${x.id}">${x.l}</button>`).join('')}</div></div>
+<div class="row" style="margin-top:22px"><button class="btn" data-act="gostep" data-v="close">I’m ready — let’s commit</button></div>`}
+
+const CONCERNS=[
+{id:'time',l:'I don’t have time',confirm:'So your concern is time — you’re not sure where an hour a week would come from?',ack:'That makes total sense. Life is full, and nobody needs one more thing to do.',tech:'Do the math',ans:'The whole plan costs about an hour a week: 30 minutes on Sunday and 5 minutes a day. Now look back at what you said this is costing you. How many hours a week go to the conflict, the stress, the lost sleep or the silence afterward? A plan often gives back more time than it takes, because it replaces chaos.',q:'How much time does the problem cost you in a typical week?'},
+{id:'spouse',l:'My spouse won’t do it',confirm:'So your concern is that your spouse may not join in?',ack:'That’s a real worry. It’s hard to feel like you’re the only one trying.',tech:'Feel · felt · found',ans:'Lots of people feel that way at first. What many find is that when one person changes, the pattern starts to change. You can’t control your spouse, but you can work on your own three relationships. As you grow closer to God and feel better about yourself, you’ll take things less personally and show up with more love. Start with you.',q:'What might change if you showed up differently, even before they do?'},
+{id:'tried',l:'We’ve tried goals before',confirm:'So your concern is that goals haven’t stuck in the past?',ack:'I’d wonder about that too. It’s discouraging when something fades after a few weeks.',tech:'Clear up a misconception',ans:'Most goals don’t fail because people don’t care. They fail because there’s no set time to look at them again. That’s why weekly and daily planning is the first goal here — it’s when you come back, see how it went and adjust. Missing a day isn’t failing; it’s information for next week’s plan.',q:'Looking back, what made your last goals fade?'},
+{id:'much',l:'It feels like too much',confirm:'So your concern is that this feels like a lot all at once?',ack:'That’s fair. That’s a lot of goal areas.',tech:'Start smaller',ans:'You don’t have to do it all. Start with weekly and daily planning, plus one small goal in each vision area — like a two-minute prayer, a glass of water each morning and a hug when you get home. Small and done beats big and dropped. Add more when you’re ready.',q:'What’s the smallest goal you could keep in each vision area?'},
+{id:'think',l:'I need to think about it',confirm:'So you’d like some time to think it over?',ack:'Of course — it’s your decision, and it should be.',tech:'Get curious',ans:'Take the time you need. It can help to name exactly what you’re weighing: the time, whether it will work, or something else. Look back at what you wrote about what this is costing you and why you haven’t given up. Does the benefit feel bigger than the cost yet?',q:'What part do you most want to think through?'},
+{id:'god',l:'I’m not sure about the spiritual part',confirm:'So your concern is the loving-God part?',ack:'Thank you for being honest. Many people feel far from God at some point.',tech:'Get curious',ans:'It’s your choice, always. A relationship with God can start very small: one sincere prayer, a few verses of scripture, or simply asking Him for help with your marriage. You don’t have to feel close to start — starting is how closeness comes.',q:'What would a closer relationship with God look like for you?'},
+{id:'fine',l:'Things aren’t that bad',confirm:'So you feel things are mostly okay right now?',ack:'That’s great to hear, honestly.',tech:'Boomerang',ans:'That’s actually the best time to start. It’s far easier to keep a good marriage good than to repair one that’s broken. A simple plan protects what you have and helps it grow before stress wears it down.',q:'What would you most like to protect about how things are now?'},
+{id:'other',l:'Something else',confirm:'So your concern is what you wrote above?',ack:'That makes sense. Thank you for sharing it.',tech:'Get curious',ans:'Every concern is worth understanding. Putting a concern into words often makes it smaller and makes the next step clearer. If you’re working with someone who shared this app with you, this is a great one to talk through together.',q:'What makes you feel that way?'}];
+
+
+const TECH={'Do the math':'Admit the cost is real, then compare it with what you get.','Feel · felt · found':'Others felt the same way, until they found something.','Clear up a misconception':'Make sure the facts are right.','Start smaller':'Offer a lighter version that’s easier to begin.','Get curious':'Ask questions to understand it better.','Boomerang':'Turn the concern into a reason to start.'};
+function stConcern(){const o=S.obj||{},c=CONCERNS.find(x=>x.id===o.pick)||CONCERNS[CONCERNS.length-1];
+return `<p class="who">Your question</p><h2>“${c.l}”</h2><p class="lead">Let’s talk it through, one step at a time.</p><ol class="six">
+<li><h3>Listen</h3>${field('c_listen','Tell us more. What’s on your mind? Take your time.')}</li>
+<li><h3>Understand</h3><p class="say">${c.confirm}</p>${field('c_mine','What makes you feel that way?')}</li>
+<li><h3>Acknowledge</h3><p class="say">${c.ack}</p><p>If we could work this out, would anything else hold you back?</p><div class="opts"><button class="opt ${o.iso==='no'?'on':''}" data-act="iso" data-v="no">No, that’s the main thing</button><button class="opt ${o.iso==='yes'?'on':''}" data-act="iso" data-v="yes">Yes, there’s something else</button></div>
+${o.iso==='yes'?`<p>Let’s talk about that one too. <button class="link" data-act="gostep" data-v="trial">Choose another question</button></p>`:''}</li>
+${o.iso==='no'?`<li><h3>An idea that might help</h3><p class="small" style="margin:0"><b>${c.tech}:</b> ${TECH[c.tech]||''}</p></li>
+<li><h3>Answer</h3><p>${c.ans}</p>${field('cq_'+c.id,c.q)}</li>
+<li><h3>How does that sound?</h3><p>With that in mind, how would these goals help you reach “${outText()}”?</p><div class="row"><button class="btn" data-act="gostep" data-v="close">That helps — I’m ready to commit</button><button class="btn ghost" data-act="gostep" data-v="trial">I have another question</button></div>
+<p class="muted">Still not sure? That’s okay. <button class="link" data-act="trial">Try one week of just daily planning</button>.</p></li>`:''}</ol>`}
+
+const RR={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',sunday:'FREQ=WEEKLY;BYDAY=SU',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY'};
+const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
+const nextDow=(from,dow)=>{const d=parseD(from);d.setDate(d.getDate()+((dow-d.getDay()+7)%7));return dkey(d)};
+function untilOf(g){return g.end?';UNTIL='+ymd(g.end)+'T235959':''}
+function calBoth(title,date,time,mins,rr){return calMenu(gcal(title,date,time,mins,rr),appleX(title,date,time,mins,rr))}
+function stClose(){const c=couple(),G=active().filter(g=>g.cat!=='plan'),cm=S.commit||{},tmr=new Date(today());tmr.setDate(tmr.getDate()+1);
+ const start=cm.start==='tomorrow'?dkey(tmr):dkey(today()),dt=cm.dayTime||'07:00',wd=cm.weekDay==null?0:+cm.weekDay,wt=cm.weekTime||'19:00';
+return `<h2>Commit: make it happen</h2><p class="lead">A goal becomes real when it has a time. Put your planning and your goals on your calendar with alarms, then commit.</p>
+<div class="card"><h3>1 · When will you start?</h3><div class="opts"><button class="opt ${cm.start!=='tomorrow'?'on':''}" data-act="cset" data-k="start" data-v="today">Today</button><button class="opt ${cm.start==='tomorrow'?'on':''}" data-act="cset" data-k="start" data-v="tomorrow">Tomorrow</button></div></div>
+<div class="card"><h3>2 · Daily planning</h3><p class="small">5 minutes each morning: one way to love God, yourself and others today.</p><label class="ql" for="cdt">What time?</label><input type="time" id="cdt" data-k="commit.dayTime" data-rc="1" value="${esc(dt)}">${calBoth('Upward: daily planning',start,dt,10,RR.daily)}</div>
+<div class="card"><h3>3 · Weekly planning</h3><p class="small">About 30 minutes, once a week.</p><div class="two"><div><label class="ql" for="cwd">Day</label><select id="cwd" data-k="commit.weekDay" data-num="1" data-rc="1">${DAYN.map((n,i)=>`<option value="${i}" ${wd===i?'selected':''}>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}</option>`).join('')}</select></div><div><label class="ql" for="cwt">Time</label><input type="time" id="cwt" data-k="commit.weekTime" data-rc="1" value="${esc(wt)}"></div></div>${calBoth('Upward: weekly planning',nextDow(start,wd),wt,30,'FREQ=WEEKLY;BYDAY='+BYDAY[wd])}</div>
+<div class="card"><h3>4 · Your goals</h3><p class="small">Give each goal a time so it actually happens.</p>${G.map(g=>{const rr=RR[g.freq],d0=g.freq==='once'?(g.end||start):g.freq==='sunday'?nextDow(start,0):start;return `<div class="gl" style="display:block"><b>${esc(g.title)}</b> <span class="small">· ${freqL(g.freq)}${g.end?' · until '+fmtD(g.end):''}</span>${g.plan?`<p class="small" style="margin:2px 0 0">Plan: ${esc(g.plan)}</p>`:''}<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px"><label class="small" for="gt-${g.id}">Time</label><input type="time" id="gt-${g.id}" style="width:9em" data-g="${g.id}" data-f="time" data-rc="1" value="${esc(g.time)}">${g.time?calBoth(g.title,d0,g.time,30,rr?rr+untilOf(g):''):'<span class="small">Pick a time to add it to your calendar</span>'}</div></div>`}).join('')||'<p class="small" style="margin:0">No goals yet. <button class="link" data-act="gostep" data-v="gGod">Make your goals</button></p>'}</div>
+<div class="card"><h3>5 · An accountability partner <span class="small">(optional)</span></h3><p class="small">Someone you’ll send a quick weekly update — a spouse, friend, parent or mentor. People who sent a friend weekly progress reports were the most likely to reach their goals.</p>
+<div class="two"><div><label class="ql" for="cpn">Name</label><input id="cpn" data-k="partner.name" value="${esc(S.partner&&S.partner.name)}"></div><div><label class="ql" for="cpc">Phone or email (for you)</label><input id="cpc" data-k="partner.contact" value="${esc(S.partner&&S.partner.contact)}"></div></div></div>
+<div class="card soft" style="text-align:center"><h3>${c?'Will you commit to this together?':'Will you commit to this?'}</h3><p class="small">You can change any goal, plan or time later.</p><button class="btn" data-act="commit">${c?'We commit':'I commit'}</button>
+<p class="muted" style="margin:14px 0 0">Not ready for all of it? <button class="link" data-act="trial">Try one week of just daily planning</button>. Still have a question? <button class="link" data-act="gostep" data-v="trial">Go back to your questions</button>.</p></div>`}
+
+function vStart(){const i=Math.min(S.step,STEPS.length-1),s=STEPS[i];const body=s.q?qStep(s.q):s.r();
+return `<div class="jbar"><div class="wrap"><div class="stepn">Step ${i+1} of ${STEPS.length} · ${PH[s.ph]}</div><div class="phases">${PH.map((p,k)=>`<span class="${k<s.ph?'past':k===s.ph?'on':''}">${p}</span>`).join('')}</div><div class="prog"><i style="width:${Math.round(i/(STEPS.length-1)*100)}%"></i></div></div></div>
+<div class="wrap step">${body}<div class="foot">${i>0?`<button class="btn ghost" data-act="back">Back</button>`:'<span></span>'}${s.nonext?'':`<button class="btn" data-act="next">Continue</button>`}</div><p class="small" id="msg" role="status"></p></div>`}
+
+/* ---------- New goal: the circle for every goal ---------- */
+const WZ=['area','und','ack','goal','trial','commit'];
+const WZPH=['Approach','Understand','Acknowledge','Goal & plan','Trial close','Commit'];
+const wf=(id,l,ph,rows)=>`<label class="ql" for="wz-${id}">${l}</label><textarea id="wz-${id}" rows="${rows||3}" data-k="wiz.f.${id}" placeholder="${ph||''}">${esc((S.wiz.f||{})[id])}</textarea>`;
+function wzArea(){const w=S.wiz,rid=w.rel||(w.cat?areaRel(w.cat):''),cats=rid?areasIn(rid,false):[];return `<p class="who">New goal</p><h2>Let’s build a goal that sticks</h2>
+<p class="lead">In about 5 minutes you’ll look at where you are, decide where you want to go, make a plan and commit to it — the same steps that help anyone make a real change.</p>
+<h3>Which love does this goal grow?</h3><div class="opts">${RELS.map(r=>`<button class="opt ${rid===r.id?'on':''}" data-act="wset" data-k="rel" data-v="${r.id}">${r.n}</button>`).join('')}</div>
+${rid?`<h3 style="margin-top:18px">Which goal area?</h3><div class="opts">${cats.map(k=>`<button class="opt ${w.cat===k?'on':''}" data-act="wset" data-k="cat" data-v="${k}">${esc(C(k).n)}</button>`).join('')}</div>`:''}`}
+function wzUnd(){const n=esc(C(S.wiz.cat).n.toLowerCase());return `<p class="who">Understand</p><h2>Where are you now?</h2><p class="lead">Be honest — this is just for you. Don’t jump to fixing it yet.</p>
+${wf('s',`What’s happening right now with your ${n} life?`,'Walk through what it looks like today.')}${wf('p','What’s the hardest part? How often does it happen, and how do you feel when it does?')}${wf('i','What is it costing you? What will happen if nothing changes?')}`}
+function wzAck(){const f=S.wiz.f||{},L=[['s','Right now'],['p','The hardest part'],['i','What it’s costing']].filter(([k])=>f[k]);return `<p class="who">Acknowledge</p><h2>So what we’re hearing is…</h2>
+<div class="card">${L.map(([k,l])=>`<p style="margin:0 0 8px"><span class="who">${l}</span><br>${esc(f[k])}</p>`).join('')||'<p class="small" style="margin:0">Nothing written yet — you can go back.</p>'}</div>
+<div class="card soft"><p style="margin:0"><b>That makes sense.</b> Anyone in your place would feel the same way — and the fact that you’re working on it shows how much you care.</p></div>
+${wf('ack','Did we get that right? Anything to add?','',2)}
+<h3 style="margin-top:24px">Where do you want to go?</h3>${wf('vision','Picture it going well. What does it look like — and why does it matter to you?',C(S.wiz.cat).vph,3)}`}
+function wzGoal(){const w=S.wiz,f=w.f||{},c=C(w.cat);const g={title:f.title,measure:f.measure,plan:f.plan,real:f.real,end:f.end,cat:w.cat};return `<p class="who">Goal &amp; plan</p><h2>Make it specific</h2><p class="lead">The what (a SMART goal) and the how (the plan).</p>
+<label class="ql" for="wz-title">Goal — what exactly will you do?</label><input id="wz-title" data-k="wiz.f.title" data-wz="1" value="${esc(f.title)}" placeholder="Walk 30 minutes, 4 days a week">
+<div class="chips" style="margin-top:8px"><button class="chip on" data-act="wlearn">Not sure how? Learn how first</button>${c.ex.slice(0,8).map(e=>`<button class="chip" data-act="wtitle" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+<div class="two"><div><label class="ql" for="wz-end">Finish by</label><input type="date" id="wz-end" data-k="wiz.f.end" data-wz="1" value="${esc(f.end)}"><div class="chips" style="margin:6px 0 0">${[['30','1 month'],['90','3 months'],['182','6 months'],['eoy','End of year']].map(([v,l])=>`<button class="chip" style="min-height:34px;padding:4px 10px;font-size:13.5px" data-act="wend" data-v="${v}">${l}</button>`).join('')}</div></div>
+<div><label class="ql" for="wz-freq">How often</label><select id="wz-freq" data-k="wiz.f.freq">${FREQ.map(x=>`<option value="${x[0]}" ${(f.freq||guess(f.title||''))===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div></div>
+<label class="ql" for="wz-plan">Plan — how, when and where? What will you do first?</label><textarea id="wz-plan" rows="2" data-k="wiz.f.plan" data-wz="1" placeholder="6:30 am with my neighbor; shoes by the door the night before.">${esc(f.plan)}</textarea>
+<label class="ql" for="wz-measure">How will you measure it?</label><input id="wz-measure" data-k="wiz.f.measure" data-wz="1" value="${esc(f.measure)}" placeholder="4 of 7 days checked off">
+<label class="check"><input type="checkbox" data-k="wiz.f.real" data-wz="1" ${f.real?'checked':''}> <span>This is realistic for me right now</span></label>
+<p class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">SMART check: <span class="smart" id="wz-smart">${smart(g)}</span></p>`}
+function wzTrial(){return `<p class="who">Trial close</p><h2>How would this feel?</h2><p class="lead">Picture “${esc((S.wiz.f||{}).title||'this goal')}” done.</p>
+${wf('feel','How will it feel when you’ve done this?','',2)}${wf('help','How will it help your life — and the people you love?','',2)}
+<label class="ql" for="wz-ready">How ready are you, from 1 to 10? <b><output id="wz-readyOut">${(S.wiz.f||{}).ready||7}</output></b></label><input type="range" id="wz-ready" min="1" max="10" data-k="wiz.f.ready" value="${(S.wiz.f||{}).ready||7}">
+<div class="card soft" style="margin-top:22px"><h3>Have a question or concern?</h3><p class="small">Tap one to talk it through.</p><div class="chips">${CONCERNS.map(x=>`<button class="chip" data-act="wask" data-v="${x.id}">${x.l}</button>`).join('')}</div></div>`}
+function wzConcern(){const w=S.wiz,c=CONCERNS.find(x=>x.id===w.pick)||CONCERNS[CONCERNS.length-1],f=w.f||{};return `<p class="who">Your question</p><h2>“${c.l}”</h2><ol class="six">
+<li><h3>Listen</h3>${wf('cl','Tell us more. What’s on your mind?','',2)}</li>
+<li><h3>Understand</h3><p class="say">${c.confirm}</p>${wf('cu','What makes you feel that way?','',2)}</li>
+<li><h3>Acknowledge</h3><p class="say">${c.ack}</p><p>If we could work this out, would anything else hold you back?</p><div class="opts"><button class="opt ${w.iso==='no'?'on':''}" data-act="wset" data-k="iso" data-v="no">No, that’s the main thing</button><button class="opt ${w.iso==='yes'?'on':''}" data-act="wset" data-k="iso" data-v="yes">Yes, there’s something else</button></div>${w.iso==='yes'?`<p>Let’s look at that one too. <button class="link" data-act="wgo" data-v="trial">Choose another question</button></p>`:''}</li>
+${w.iso==='no'?`<li><h3>An idea that might help</h3><p class="small" style="margin:0"><b>${c.tech}:</b> ${TECH[c.tech]||''}</p></li><li><h3>Answer</h3><p>${c.ans}</p>${wf('ca',c.q,'',2)}</li>
+<li><h3>How does that sound?</h3><div class="row"><button class="btn" data-act="wgo" data-v="commit">That helps — I’m ready to commit</button><button class="btn ghost" data-act="wgo" data-v="trial">I have another question</button></div></li>`:''}</ol>`}
+function wzCommit(){const w=S.wiz,f=w.f||{},tmr=new Date(today());tmr.setDate(tmr.getDate()+1);const start=f.start==='tomorrow'?dkey(tmr):dkey(today()),freq=f.freq||guess(f.title||''),rr=RR[freq],d0=freq==='once'?(f.end||start):freq==='sunday'?nextDow(start,0):start;
+ return `<p class="who">Commit</p><h2>Make it happen</h2><p class="lead">A goal becomes real when it has a time.</p>
+<div class="card"><p style="margin:0 0 4px"><b>${esc(f.title||'Your goal')}</b></p><p class="small" style="margin:0">${freqL(freq)}${f.end?' · by '+fmtD(f.end):''}${f.plan?' · Plan: '+esc(f.plan):''}</p></div>
+<h3>When will you start?</h3><div class="opts"><button class="opt ${f.start!=='tomorrow'?'on':''}" data-act="wfset" data-k="start" data-v="today">Today</button><button class="opt ${f.start==='tomorrow'?'on':''}" data-act="wfset" data-k="start" data-v="tomorrow">Tomorrow</button></div>
+<label class="ql" for="wz-time">What time will you do it?</label><input type="time" id="wz-time" style="max-width:12em" data-k="wiz.f.time" data-rc="1" value="${esc(f.time)}">
+${f.time?`<div style="margin-top:6px">${calBoth(f.title||'Goal',d0,f.time,30,rr?rr+(f.end?';UNTIL='+ymd(f.end)+'T235959':''):'')}</div>`:'<p class="small">Pick a time to add it to your calendar with an alarm.</p>'}
+<div class="card soft" style="text-align:center;margin-top:22px"><h3>Will you commit to this goal?</h3><p class="small">You can adjust it anytime — evaluating and adjusting is part of the plan.</p><button class="btn" data-act="wcommit">${couple()?'We commit':'I commit'}</button>
+<p class="small" style="margin:12px 0 0">Not ready yet? <button class="link" data-act="wsave">Save it as a future idea</button></p></div>`}
+function vNewGoal(){const w=S.wiz;if(!w)return `<section class="pagehead"><div class="wrap"><h1>New goal</h1></div></section><div class="wrap step"><p>Nothing in progress. <button class="btn small" data-act="newgoal">Start a new goal</button></p></div>`;
+ const conc=w.step==='concern',i=conc?4:Math.max(0,WZ.indexOf(w.step)),body=conc?wzConcern():[wzArea,wzUnd,wzAck,wzGoal,wzTrial,wzCommit][i]();
+ return `<div class="jbar"><div class="wrap"><div class="stepn" style="display:block">New goal · Step ${i+1} of 6 · ${WZPH[i]}</div><div class="prog"><i style="width:${Math.round(i/5*100)}%"></i></div></div></div>
+<div class="wrap step">${body}<div class="foot"><button class="btn ghost" data-act="${i===0?'wcancel':'wback'}">${i===0?'Cancel':'Back'}</button>${conc||i===5?'':`<button class="btn" data-act="wnext">${i===4?'I’m ready to commit':'Continue'}</button>`}</div><p class="small" id="wmsg" role="status"></p></div>`}
+function wzMakeGoal(status){const w=S.wiz,f=w.f||{},cat=w.cat,rid=w.rel||areaRel(cat);let g=w.idea&&S.goals.find(x=>x.id===w.idea);
+ const data={cat,title:(f.title||'').trim(),freq:f.freq||guess(f.title||''),measure:f.measure||'',plan:f.plan||'',end:f.end||'',time:f.time||'',real:!!f.real,status,disc:{s:f.s||'',p:f.p||'',i:f.i||'',vision:f.vision||'',feel:f.feel||'',help:f.help||'',ready:f.ready||''}};
+ if(g)Object.assign(g,data);else{g=Object.assign({id:uid(),owner:couple()?'both':'0',who:'',evals:[]},data);S.goals.push(g)}
+ if(rid!==areaRel(cat))g.rel=rid;else delete g.rel;if(f.vision&&!S.areav[cat])S.areav[cat]=f.vision;return g}
+
+/* ---------- Home ---------- */
+function vHome(){return `<section class="hero"><div class="wrap"><div><h1>Love God. Love yourself. Love others.</h1><p>A calm, simple plan for a better life — and a better marriage. Answer a few honest questions, find your why, then build a plan you can keep.</p>
+<div class="row">${S.done?`<button class="btn" data-go="day">Plan today</button><button class="btn ghost" data-go="goals">My goals</button>`:`<button class="btn" data-go="start">${S.step>0?'Continue where you left off':'Start — about 15 minutes'}</button><button class="btn ghost" data-go="learn">Browse the lessons</button>`}</div></div><div>${VENN}</div></div></section>
+<section class="sec"><div class="wrap"><h2>How it works</h2><div class="three">
+<div class="card"><h3>1 · Your why</h3><p>Look honestly at what’s happening, what it’s costing you, and why you want things to change.</p></div>
+<div class="card"><h3>2 · Your what</h3><p>Picture the life you want. If you’re married, you’ll see that you both want the same thing.</p></div>
+<div class="card"><h3>3 · Your how</h3><p>Set a vision, SMART goals and a plan for loving God, yourself and others — then plan each week and day.</p></div></div>
+<div class="three" style="margin-top:6px">${RELS.map(r=>`<div class="areahead" style="--s:${r.s};margin:0"><h3>${r.n}</h3><p class="small" style="margin:0;color:inherit">${areasIn(r.id,false).map(k=>esc(C(k).n)).join(' · ')}</p></div>`).join('')}</div>
+<p class="small" style="margin-top:18px">Sharing Upward with someone? Sit with them, read the questions aloud, and let them answer in their own words. Your answers are private to you.</p></div></section>`}
+
+/* ---------- Goals ---------- */
+function smart(g){const L=[['S',(g.title||'').trim().split(/\s+/).length>=4,'Specific'],['M',!!(g.measure||'').trim(),'Measurable'],['A',!!(g.plan||'').trim(),'Action plan'],['R',!!g.real,'Realistic'],['T',!!g.end||g.cat==='plan','Time-bound']];
+ return L.map(([l,y,n])=>`<span class="${y?'y':''}" title="${n}${y?' ✓':''}">${l}</span>`).join('')}
+function ownSel(g){return `<select data-g="${g.id}" data-f="owner" aria-label="Whose goal"><option value="both" ${g.owner==='both'?'selected':''}>Together</option><option value="0" ${String(g.owner)==='0'?'selected':''}>${nm(0)}</option><option value="1" ${String(g.owner)==='1'?'selected':''}>${nm(1)}</option></select>`}
+function pathOf(g){if(g.cat==='plan')return 'Foundation → '+esc(g.title);const r=relOfG(g);return `${r.n} → ${esc(C(g.cat).n)}${S.areav[g.cat]?': '+esc(S.areav[g.cat]):''}`}
+const planLine=g=>{const ws=((S.week[wkey(today())]||{}).steps||{})[g.id];return (g.plan?'<b>Plan:</b> '+esc(g.plan):'<em>No plan yet — tap to add one</em>')+(ws?' · <b>This week:</b> '+esc(ws):'')};
+let openId='',openEval='';const evHow={};
+const HOW=['Going great','Okay','Hard'];
+function evalForm(g){const E=(g.evals||[]).slice(-3).reverse();return `<div class="evalbox"><div class="lay">EVALUATE &amp; ADJUST</div>
+${E.map(e=>`<p class="small" style="margin:0 0 6px"><b>${fmtD(e.d)}${e.how?' · '+esc(e.how):''}</b>${e.well?' — Went well: '+esc(e.well):''}${e.hard?' — Hard part: '+esc(e.hard):''}${e.adj?' — Improve: '+esc(e.adj):''}</p>`).join('')}
+<div class="opts" role="group" aria-label="How is it going">${HOW.map(h=>`<button class="opt small-opt" data-act="evhow" data-g="${g.id}" data-v="${h}">${h}</button>`).join('')}</div>
+<div class="two"><div><label class="ql" for="ev-${g.id}-well">What went well?</label><input id="ev-${g.id}-well" placeholder="Even small wins count"></div><div><label class="ql" for="ev-${g.id}-adj">What can I improve — and how?</label><input id="ev-${g.id}-adj" placeholder="Make it smaller, change the time, ask for help…"></div></div>
+<div class="row"><button class="btn small" data-act="evsave" data-v="${g.id}">Save evaluation</button></div>
+<p class="small" style="margin:0">Celebrate what went well — it shows you what works. Hard is normal: improve instead of quitting by making it smaller, changing the time or place, asking for help, or turning it into a learning goal.</p></div>`}
+function goalCard(g){const meta=`${freqL(g.freq)}${g.end?' · by '+fmtD(g.end):''}${couple()?' · '+ownL(g.owner):''}`;
+return `<details class="goal" ${openId===g.id?'open':''}><summary><span class="gt" id="gt-${g.id}">${esc(g.title)}</span><span class="meta" id="gm-${g.id}">${meta}</span>${g.cat==="plan"?"":`<span class="smart" id="sm-${g.id}" aria-label="SMART check">${smart(g)}</span><span class="pl" id="gp-${g.id}">${planLine(g)}</span>`}</summary>
+<div class="gbody"><p class="path">${pathOf(g)}</p>${g.disc&&(g.disc.vision||g.disc.feel)?`<div class="whybox">${g.disc.vision?`<p style="margin:0 0 6px"><span class="who">My vision &amp; why</span><br>${esc(g.disc.vision)}</p>`:''}${g.disc.feel?`<p style="margin:0"><span class="who">How it will feel</span><br>${esc(g.disc.feel)}</p>`:''}</div>`:''}
+<label class="ql" for="g-${g.id}-title">Goal — what exactly will you do?</label><input id="g-${g.id}-title" data-g="${g.id}" data-f="title" value="${esc(g.title)}">${g.cat==="plan"?"":`<label class="ql" for="g-${g.id}-rel">This goal helps me love</label><div class="opts" id="g-${g.id}-rel" role="group" aria-label="This goal helps me love">${RELS.map(r=>`<button class="opt small-opt ${effRel(g)===r.id?"on":""}" data-act="grel" data-g="${g.id}" data-v="${r.id}">${REL_LOVE[r.id]}</button>`).join("")}</div>`}
+<div class="three"><div><label class="ql" for="g-${g.id}-end">Finish by</label><input type="date" id="g-${g.id}-end" data-g="${g.id}" data-f="end" value="${esc(g.end)}"><div class="chips" style="margin:6px 0 0">${[['30','1 month'],['90','3 months'],['182','6 months'],['eoy','End of year']].map(([v,l])=>`<button class="chip" style="min-height:34px;padding:4px 10px;font-size:13.5px" data-act="enddate" data-g="${g.id}" data-v="${v}">${l}</button>`).join('')}</div></div>
+<div><label class="ql" for="g-${g.id}-freq">How often</label><select id="g-${g.id}-freq" data-g="${g.id}" data-f="freq">${FREQ.map(f=>`<option value="${f[0]}" ${g.freq===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select></div>
+${couple()?`<div><label class="ql">Whose goal</label>${ownSel(g)}</div>`:''}</div>
+${g.cat==='social'?`<label class="ql" for="g-${g.id}-who">Who is it for?</label><input id="g-${g.id}-who" data-g="${g.id}" data-f="who" value="${esc(g.who)}" placeholder="My spouse, my kids, a friend, my calling">`:''}
+<label class="ql" for="g-${g.id}-plan">Plan — how will you make it happen? When, where, and what first?</label><textarea id="g-${g.id}-plan" data-g="${g.id}" data-f="plan" rows="2" placeholder="Every night at 9:45 after the kids are in bed, with a phone reminder.">${esc(g.plan)}</textarea><label class="ql" for="g-${g.id}-measure">How will you measure it?</label><input id="g-${g.id}-measure" data-g="${g.id}" data-f="measure" value="${esc(g.measure)}" placeholder="5 of 7 days checked off">
+<label class="check"><input type="checkbox" data-g="${g.id}" data-f="real" ${g.real?'checked':''}> <span>This is realistic for me right now</span></label>
+<details class="why evald" ${openEval===g.id?'open':''}><summary>Evaluate &amp; adjust${g.evals&&g.evals.length?` (${g.evals.length})`:''}</summary>${evalForm(g)}</details>
+<div class="row"><button class="btn small ghost" data-act="gstatus" data-s="done" data-v="${g.id}">Mark goal complete</button>${g.cat==='plan'?'':`<button class="btn small ghost" data-act="gstatus" data-s="habit" data-v="${g.id}">It’s a habit now</button><button class="btn small ghost" data-act="gstatus" data-s="idea" data-v="${g.id}">Move to ideas for later</button><button class="link" data-act="del" data-v="${g.id}">Remove</button>`}</div></div></details>`}
+const goalsIn=(k,st='active')=>S.goals.filter(g=>g.cat===k&&g.status===st);
+const openAreas=new Set(),closedAreas=new Set();
+function areaCard(k,rid){const c=C(k),G=goalsInR(k,rid),home=areaRel(k)===rid,key=rid+':'+k,open=openAreas.has(key)||((G.length||(home&&S.areav[k]))&&!closedAreas.has(key))||G.some(g=>g.id===openId);return `<details class="area acard" data-area="${k}" data-rel="${rid}" ${open?'open':''}><summary><span class="an">${esc(c.n)}${home?'':' <span class="small">(for '+relById(rid).n.toLowerCase()+')</span>'}</span><span class="ac">${G.length?G.length+' goal'+(G.length>1?'s':''):'No goals yet'}</span>${S.areav[k]?`<span class="av">${esc(S.areav[k])}</span>`:''}</summary>
+<div class="abody"><label class="lay" for="av-${k}">MY VISION FOR THIS AREA · WHAT IT LOOKS LIKE AND WHY IT MATTERS</label><textarea id="av-${k}" data-k="areav.${k}" rows="2" placeholder="${esc(c.vph)}">${esc(S.areav[k])}</textarea>
+${G.length?`<div class="lay">MY GOALS · TAP ONE TO SEE ITS PLAN</div>${G.map(goalCard).join('')}`:''}
+<div class="row" style="margin:14px 0 4px"><button class="btn small" data-act="newgoal" data-cat="${k}" data-rel="${rid}">+ New ${esc(c.n.toLowerCase())} goal</button><button class="link" data-act="gtab" data-v="habit">Already doing it? Add a habit</button></div>
+<div class="more">${c.why?`<details class="why"><summary>Why ${esc(c.n.toLowerCase())} goals matter</summary><p>${c.why}</p></details>`:''}
+${c.tips&&c.tips.length?`<details class="why"><summary>Tips &amp; resources</summary><ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="small"><b>Shared from personal experience — not professional advice.</b> ${c.note}</p></details>`:''}
+${home?`<details class="why"><summary>Move or edit this area</summary><label class="ql" for="mv-${k}">Show ${esc(c.n)} under</label><select id="mv-${k}" data-movearea="${k}">${RELS.map(r=>`<option value="${r.id}" ${areaRel(k)===r.id?'selected':''}>${r.n}</option>`).join('')}</select>${CATS[k]?'':`<div class="row"><button class="link" data-act="delarea" data-v="${k}">Delete this goal area</button></div>`}</details>`:''}</div></div></details>`}
+function relHead(r,i){return `<div class="vision" style="--s:${r.s}"><span class="who">${relLab(i)}</span><h2>${r.n}</h2><p class="small" style="margin:0;color:inherit">${areasIn(r.id,false).map(k=>esc(C(k).n)).join(' · ')}</p></div>`}
+function vHabits(){return `<div class="card soft" style="margin-top:22px"><h3>Habits are things you already do</h3><p style="margin:0">They aren’t goals you still have to reach. Just keep them going: check them off on your Today page and watch your streak. When a goal sticks, tap <b>“It’s a habit now”</b> to move it here and make room for a new goal.</p></div>
+${RELS.map((r,i)=>`${relHead(r,i)}${areasIn(r.id).map(k=>{const H=goalsInR(k,r.id,'habit'),c=C(k);return `<div class="area"><h3>${esc(c.n)}</h3>${H.map(g=>{const st=streak(g);return `<div class="gl"><span style="flex:1 1 12em"><b>${esc(g.title)}</b><br><span class="small">${freqL(g.freq)}${st?` · ${st}-${unit(g)} streak`:''}</span></span><select aria-label="How often" data-g="${g.id}" data-f="freq" style="width:auto">${FREQ.filter(f=>f[0]!=='once').map(f=>`<option value="${f[0]}" ${g.freq===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><button class="link" data-act="gstatus" data-s="active" data-v="${g.id}">Make it a goal again</button><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`}).join('')||'<p class="small">No habits here yet.</p>'}
+<div class="chips">${c.ex.map((e,j)=>`<button class="chip" data-act="addex" data-cat="${k}" data-rel="${r.id}" data-i="${j}">+ ${esc(e)}</button>`).join('')}</div>
+<form class="add goalform" data-cat="${k}" data-rel="${r.id}"><input id="new-${r.id}-${k}" placeholder="A habit I already keep" aria-label="New ${c.n} habit"><button class="btn small" data-as="habit">Add habit</button></form></div>`}).join('')}`).join('')}`}
+function vBig(){const d=today(),k=dkey(d),wk=wkey(d),WS=(S.week[wk]||{}).steps||{},D=S.day[k]||{};
+return `<div class="card soft" style="margin-top:22px"><p style="margin:0">How it all connects. <b>Life</b> is your vision. <b>This year</b> is a few goals with finish dates. <b>This week</b> is one step per goal, chosen in weekly planning. <b>Today</b> is your three. You only ever plan one level at a time.</p></div>
+<div class="card"><span class="who">Life · whole-life vision</span><p class="say" style="margin:0">${esc(outc())||'Not written yet — answer the Start questions.'}</p></div>
+${RELS.map((r,i)=>{const cats=areasIn(r.id).filter(c=>(S.areav[c]&&areaRel(c)===r.id)||goalsInR(c,r.id).length);return `<div class="vision" style="--s:${r.s}"><span class="who">${relLab(i)}</span><h2>${r.n}</h2>
+${D['l'+i]?`<p style="margin:0"><b>Today:</b> ${esc(D['l'+i])}${D['d'+i]?' ✓':''}</p>`:'<p class="small" style="margin:0;color:inherit">Today: not picked yet</p>'}</div>
+${cats.map(c=>`<div class="area"><div class="ladder" style="margin:0">
+<div><b>Life</b> ${esc(C(c).n)}: ${esc(S.areav[c])||'<span class="small">no area vision yet</span>'}</div>
+${goalsInR(c,r.id).map(g=>`<div style="margin-inline-start:16px"><b>${g.end?'By '+fmtD(g.end):'Goal'}</b> ${esc(g.title)}</div><div style="margin-inline-start:32px"><b>This week</b> ${esc(WS[g.id])||'<span class="small">no step set — add one in weekly planning</span>'}</div>`).join('')||'<div class="small">No active goals here.</div>'}
+</div></div>`).join('')||'<p class="small">Nothing set in this vision area yet.</p>'}`}).join('')}`}
+function areaOptions(sel){return RELS.map(r=>`<optgroup label="${r.n}">${areasIn(r.id,false).map(k=>`<option value="${k}" ${sel===k?'selected':''}>${esc(C(k).n)}</option>`).join('')}</optgroup>`).join('')}
+function vIdeasPage(){const I=S.goals.filter(g=>g.status==='idea');return `<div class="card soft" style="margin-top:22px"><h3>Future goal ideas</h3><p style="margin:0">Goals you want to do someday, but not right now. Keeping them here keeps your current goals simple. When you’re ready, tap <b>Start</b> and it becomes an active goal.</p></div>
+<div class="card"><form class="add ideaform" style="grid-template-columns:minmax(0,1fr)"><label class="ql" for="ideaT" style="margin-top:0">New idea</label><input id="ideaT" placeholder="Run a half marathon, learn piano, buy our first home…"><label class="ql" for="ideaC">Goal area</label><select id="ideaC">${areaOptions('physical')}</select><div class="row" style="margin:6px 0 0"><button class="btn small">Save idea</button></div></form></div>
+${I.length?RELS.map(r=>{const L=I.filter(g=>effRel(g)===r.id);return L.length?`<h3 style="margin-top:22px">${r.n}</h3><div class="card">${L.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}</span><button class="btn small" data-act="newgoal" data-idea="${g.id}" data-cat="${g.cat}" data-t="${esc(g.title)}">Start</button><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`).join('')}</div>`:''}).join(''):'<p class="muted">No ideas saved yet. Add one above, or tap “Save for later” when you add a goal.</p>'}`}
+function vDonePage(){const D=S.goals.filter(g=>g.status==='done').sort((a,b)=>(b.doneOn||'').localeCompare(a.doneOn||''));return `<div class="card soft" style="margin-top:22px;text-align:center"><p class="who" style="margin:0">Completed goals</p><p style="font:800 44px 'Plus Jakarta Sans',system-ui,sans-serif;margin:4px 0;color:var(--btn)">${D.length}</p><p style="margin:0">${D.length?'Look how far you’ve come. Every one was a choice to grow.':'When you finish a goal, tap “Mark goal complete” and it will be celebrated here.'}</p></div>
+${D.map(g=>{const ev=(g.evals||[]).filter(e=>e.well).slice(-1)[0];return `<div class="card"><div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline"><b style="flex:1 1 12em">${esc(g.title)}</b>${catTag(g)}</div><p class="small" style="margin:4px 0 0">${g.doneOn?'Completed '+fmtD(g.doneOn):''}${(g.evals||[]).length?' · '+g.evals.length+' check-in'+(g.evals.length>1?'s':''):''}</p>${ev?`<p style="margin:8px 0 0"><span class="who">What went well</span><br>${esc(ev.well)}</p>`:''}<div class="row" style="margin-bottom:0"><button class="btn small ghost" data-act="gstatus" data-s="habit" data-v="${g.id}">Keep it as a habit</button><button class="link" data-act="gstatus" data-s="active" data-v="${g.id}">Reopen</button></div></div>`}).join('')}`}
+function vIdeas(){const I=S.goals.filter(g=>g.status==='idea');return `<p class="small">Goals you’re not ready for yet. Start one when you are.</p>${I.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}</span><button class="btn small" data-act="newgoal" data-idea="${g.id}" data-cat="${g.cat}" data-t="${esc(g.title)}">Start</button><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`).join('')||'<p class="small">Nothing saved yet. Use “Save for later” when adding a goal.</p>'}`}
+function vDone(){const D=S.goals.filter(g=>g.status==='done').sort((a,b)=>(b.doneOn||'').localeCompare(a.doneOn||''));return `${D.length?`<p class="small">${D.length} goal${D.length===1?'':'s'} finished. Every one was a choice to grow.</p>`:''}
+${D.map(g=>`<div class="gl"><span style="flex:1 1 14em"><b>${esc(g.title)}</b> ${catTag(g)}<br><span class="small">${g.doneOn?'Completed '+fmtD(g.doneOn):''}</span></span><button class="link" data-act="gstatus" data-s="habit" data-v="${g.id}">Keep as habit</button><button class="link" data-act="gstatus" data-s="active" data-v="${g.id}">Reopen</button></div>`).join('')||'<p class="small">Finished goals will show up here.</p>'}`}
+function vGoals(){let t=S.goalTab||'active';if(t==='big')t='active';const nI=S.goals.filter(g=>g.status==='idea').length,nD=S.goals.filter(g=>g.status==='done').length;
+return `<section class="pagehead"><div class="wrap"><h1>Goals</h1><p>${outc()?esc(outc()):'A few goals in each vision area — they feed each other.'}</p>
+<div class="tabs">${[['active','Goals'],['habit','Habits'],['idea','Future ideas'],['done','Completed']].map(([v,l])=>`<button class="${t===v?'on':''}" data-act="gtab" data-v="${v}">${l}</button>`).join('')}</div></div></section>
+<div class="wrap">${t==='idea'?vIdeasPage():t==='done'?vDonePage():t==='habit'?vHabits():`<div class="card soft" style="margin-top:22px"><label class="ql" for="wlv" style="margin-top:0">My whole-life vision</label><textarea id="wlv" rows="2" data-k="outcome" placeholder="A peaceful home where we feel close to God and to each other.">${esc(S.outcome)}</textarea>${deepWhy(0)?`<p class="small" style="margin:8px 0 0"><b>My why:</b> ${esc(deepWhy(0))}</p>`:''}</div><details class="how"><summary>How goals work</summary>${GOSPEL_HTML}<div class="ladder"><div><b>Vision</b> What it looks like, and why it matters</div><div><b>Goal</b> What exactly, by when (SMART)</div><div><b>Plan</b> How, when and where</div><div><b>Adjust</b> Check in weekly — change it instead of quitting</div></div><p class="small">Every goal area starts in a vision area, but nothing is locked: open a goal to choose which love it serves (like getting healthy so you can serve your family), move a whole area, or add your own areas. Keep one to three goals in each vision area. Things you already do go under Habits. The letters on each goal light up as it becomes SMART: Specific, Measurable, Action plan, Realistic, Time-bound.</p></details>
+${(()=>{const sec=RELS.map((r,i)=>{const n=S.goals.filter(g=>g.status==='active'&&effRel(g)===r.id).length;return relHead(r,i)+(n>3?`<p class="tip">You have ${n} goals in ${r.n.toLowerCase()}. One to three is plenty — consider saving some for later, or moving ones you already do to Habits.</p>`:'')+areasIn(r.id).map(k=>areaCard(k,r.id)).join('')+`<details class="newarea"><summary class="link">+ Add a new goal area</summary><form class="add areaform" data-rel="${r.id}"><input id="na-${r.id}" placeholder="Kids, Business, Music…" aria-label="New goal area name"><button class="btn small">Add area</button></form></details>`});return sec[0]+`<div class="pair"><p class="pairlab">${PAIRLAB}</p><div class="pairgrid"><div>${sec[1]}</div><div>${sec[2]}</div></div></div>`})()}
+<div class="area plancard"><span class="who">Foundation</span><p style="margin:0"><b>Daily, weekly, monthly and yearly planning</b> — the habit that makes every other goal work. <button class="link" data-go="sessions">Go to Sessions</button></p></div>
+`}</div>`}
+function addGoal(cat,title,status,rel){title=(title||'').trim();status=status||'active';if(!title)return;if(S.goals.some(g=>g.cat===cat&&g.title===title&&g.status!=='done')){toast('Already on your list');return}
+ const rr=rel||areaRel(cat);openAreas.add(rr+':'+cat);const g={id:uid(),cat,title,freq:guess(title),owner:couple()?'both':'0',measure:'',plan:'',end:'',real:false,who:'',status,evals:[]};if(rr!==areaRel(cat))g.rel=rr;S.goals.push(g);if(status==='active')openId=g.id;save();render();toast(status==='idea'?'Saved to ideas for later':status==='habit'?'Habit added':'Goal added — fill in the details below');}
+
+/* ---------- Calendar links ---------- */
+const ymd=s=>String(s).replace(/-/g,'');
+function gcal(title,date,time,mins,rr){if(!date)return '';let dates;if(time){const [h,m]=time.split(':').map(Number),st=parseD(date);st.setHours(h,m,0,0);const en=new Date(st.getTime()+(mins||30)*6e4);const f=d=>dkey(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';dates=f(st)+'/'+f(en)}else{const n=parseD(date);n.setDate(n.getDate()+1);dates=ymd(date)+'/'+ymd(dkey(n))}
+ return `<a class="link" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${dates}&details=${encodeURIComponent('Planned in Upward')}${rr?'&recur='+encodeURIComponent('RRULE:'+rr):''}">Google Calendar</a>`}
+
+/* Calendar helper: after deploying supabase/functions/rooted-calendar, paste its URL here, e.g.
+   https://YOUR-PROJECT.supabase.co/functions/v1/rooted-calendar */
+const ICS_URL='';
+const STANDALONE=!(self.claude&&self.claude.use);
+let DL=null;
+(async()=>{try{const c=self.claude;if(c&&c.use){DL=await c.use('downloads');if(DL)render()}}catch(e){}})();
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function icsEvent(title,date,time,mins,rr){const al=S.alarm==null?10:+S.alarm;const alarm=t=>al<0?[]:['BEGIN:VALARM','TRIGGER:'+t,'ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'END:VALARM'];const id=uid()+'@rooted',st=new Date();const z=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';let a;
+ if(time){const [h,m]=time.split(':').map(Number),b=parseD(date);b.setHours(h,m,0,0);const e=new Date(b.getTime()+(mins||30)*6e4),f=d=>dkey(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';a=['DTSTART:'+f(b),'DTEND:'+f(e)]}
+ else{const n=parseD(date);n.setDate(n.getDate()+1);a=['DTSTART;VALUE=DATE:'+ymd(date),'DTEND;VALUE=DATE:'+ymd(dkey(n))]}
+ return ['BEGIN:VEVENT','UID:'+id,'DTSTAMP:'+z(st),...a,...(rr?['RRULE:'+rr]:[]),'SUMMARY:'+icsEsc(title),'DESCRIPTION:Planned in Upward',...(time?alarm(al===0?'PT0M':'-PT'+al+'M'):alarm('PT8H')),'END:VEVENT']}
+function icsFile(evs){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Upward//EN','CALSCALE:GREGORIAN',...evs.flat(),'END:VCALENDAR'].join('\r\n')}
+const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const icsLink=list=>ICS_URL+'?a='+(S.alarm==null?10:S.alarm)+'&ev='+b64u(JSON.stringify(list.map(x=>({t:String(x.t).slice(0,200),d:x.d,tm:x.tm||'',m:x.m||30,r:x.r||''}))));
+async function saveIcs(name,evs){if(!DL){if(STANDALONE){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsFile(evs)],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Open the file to add it to your calendar')}catch(e){toast('Couldn’t create the calendar file')}return}toast('Apple Calendar files aren’t available here');return}try{await DL.save({filename:name,data:icsFile(evs)});toast('Open the file to add it to your calendar')}catch(e){toast(e&&e.code==='declined'?'Not saved':e&&e.code==='host_unavailable'?'Open Upward in a browser to save calendar files':'Couldn’t create the calendar file')}}
+function appleBtn(kind,id){if(ICS_URL){const k=dkey(today());let ev=null;if(kind==='todo'){const t=S.todos.find(x=>x.id===id);if(t)ev={t:t.t,d:t.due,tm:t.time}}else{const x=((S.day[k]||{}).sched||[]).find(y=>y.id===id);if(x)ev={t:x.t,d:k,tm:x.time,m:x.mins}}return ev&&ev.d?`<a class="link" href="${esc(icsLink([ev]))}">Apple Calendar</a>`:''}
+ return DL||STANDALONE?`<button class="link" data-act="ics" data-kind="${kind}" data-v="${id}">Apple Calendar</button>`:''}
+const canApple=()=>!!(ICS_URL||DL||STANDALONE);
+function appleX(t,d,tm,m,rr){if(!d)return '';if(ICS_URL)return `<a class="link" href="${esc(icsLink([{t,d,tm,m,r:rr}]))}">Apple Calendar</a>`;return DL||STANDALONE?`<button class="link" data-act="icsx" data-t="${esc(t)}" data-d="${esc(d)}" data-tm="${esc(tm||'')}" data-m="${m||30}" data-r="${esc(rr||'')}">Apple Calendar</button>`:''}
+
+/* ---------- To-do ---------- */
+function todoRow(t){const k=dkey(today());return `<div class="gl"><label class="check" style="padding:4px 0;flex:1 1 14em"><input type="checkbox" data-todo="${t.id}" ${t.done?'checked':''}> <span style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.t)}${t.due?` <span class="small">· ${t.due<k&&!t.done?'overdue · ':''}${fmtDue(t.due)}${t.time?' '+fmtT(t.time):''}</span>`:''}</span></label>${!t.done&&t.due?calMenu(gcal(t.t,t.due,t.time),appleBtn('todo',t.id)):''}<button class="link" data-act="tdel" data-v="${t.id}" aria-label="Delete to-do">Delete</button></div>`}
+function todoForm(){return `<form class="add todoform" style="grid-template-columns:minmax(0,1fr) 9.5em 7em auto"><input id="todoT" placeholder="Add a to-do" aria-label="New to-do"><input type="date" id="todoD" aria-label="Due date"><input type="time" id="todoTm" aria-label="Time (optional)"><button class="btn small">Add</button></form>`}
+function vTodo(){const k=dkey(today()),T=S.todos,open=T.filter(t=>!t.done),now=open.filter(t=>t.due&&t.due<=k),later=open.filter(t=>t.due&&t.due>k).sort((a,b)=>a.due.localeCompare(b.due)),nod=open.filter(t=>!t.due),dn=T.filter(t=>t.done);
+return `<section class="pagehead"><div class="wrap"><h1>To-do</h1><p>Tasks live here, so your goals can stay about who you’re becoming.</p></div></section>
+<div class="wrap"><div class="card" style="margin-top:22px">${todoForm()}<p class="small" style="margin:8px 0 0">Add a date to see it on your Today page. Add a time to put it on your calendar.</p></div>
+<h3>Today and overdue</h3><div class="card">${now.map(todoRow).join('')||'<p class="small" style="margin:0">All clear.</p>'}</div>
+<h3>Coming up</h3><div class="card">${later.map(todoRow).join('')||'<p class="small" style="margin:0">Nothing scheduled.</p>'}</div>
+<h3>Anytime</h3><div class="card">${nod.map(todoRow).join('')||'<p class="small" style="margin:0">Nothing here.</p>'}</div>
+${dn.length?`<details class="tips"><summary>Done (${dn.length})</summary>${dn.map(todoRow).join('')}<div class="row"><button class="link" data-act="tclear">Clear finished to-dos</button></div></details>`:''}</div>`}
+
+/* ---------- Today & week ---------- */
+const active=()=>S.goals.filter(g=>g.status==='active');
+const isLog=(k,id)=>!!(S.log[k]&&S.log[k][id]);
+function dueOn(g,d){return g.freq==='daily'||(g.freq==='weekdays'&&d.getDay()>0&&d.getDay()<6)||(g.freq==='sunday'&&d.getDay()===0)}
+const habits=()=>S.goals.filter(g=>g.status==='habit');
+function streak(g){if(!['daily','weekdays','sunday'].includes(g.freq))return 0;let n=0;const d=today();if(!isLog(dkey(d),g.id))d.setDate(d.getDate()-1);for(let i=0;i<400;i++){if(dueOn(g,d)){if(isLog(dkey(d),g.id))n++;else break}d.setDate(d.getDate()-1)}return n}
+const unit=g=>g.freq==='sunday'?'week':'day';
+function habitRow(g,key){const st=streak(g);return `<label class="check"><input type="checkbox" data-log="${key}|${g.id}" ${isLog(key,g.id)?'checked':''}> <span>${esc(g.title)} ${catTag(g)}${st>1?` <span class="small">· ${st}-${unit(g)} streak</span>`:''}</span></label>`}
+function catTag(g){if(g.cat==='plan')return `<span class="tag">Planning</span>`;const r=relOfG(g);return `<span class="tag" style="--c:${r.c}">${esc(C(g.cat).n)}</span>`}
+function chk(key,g){return `<label class="check"><input type="checkbox" data-log="${key}|${g.id}" ${isLog(key,g.id)?'checked':''}> <span>${esc(g.title)} ${catTag(g)}${couple()&&g.owner!=='both'?` <span class="small">· ${ownL(g.owner)}</span>`:''}</span></label>`}
+function whyMini(){const w=deepWhy(0);return (outc()||w)?`<p class="whyline"><b>Remember why:</b> ${esc(outc()||w)}</p>`:''}
+const Q3=[['god','How will I love God today?','Pray with my spouse before work'],['self','How will I love myself today?','Walk 30 minutes at lunch'],['others','How will I love others today?','Plan Friday’s date night']];
+function vToday(){const d=today(),k=dkey(d),D=S.day[k]||{},A=active(),sch=(D.sched||[]).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')),td=S.todos.filter(t=>!t.done&&t.due&&t.due<=k);
+const nd=[0,1,2].filter(i=>D['d'+i]).length,wkDone=isLog(wkey(d),'plan-week');
+return `${!S.done?`<div class="card banner"><div><h3>New here? Start with your why.</h3><p>About 15 minutes of honest questions, then you’ll set your goals.</p></div><button class="btn" data-go="start">${S.step>0?'Continue where I left off':'Start'}</button></div>`:''}
+
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:22px"><h2 style="margin:0">Today’s three</h2><span class="count ${nd===3?'all':''}">${nd} of 3 done</span></div><p class="muted">All three work together — God first, and yourself and others equally. Pick from your goals or write something new.</p>
+${(()=>{const cards=Q3.map(([id,q,ph],i)=>{const r=RELS[i],opts=A.filter(g=>effRel(g)===r.id),WS=(S.week[wkey(d)]||{}).steps||{},steps=opts.map(g=>WS[g.id]).filter(Boolean);return `<div class="vision" style="--s:${r.s};margin:10px 0;padding:16px"><label class="ql" for="l${i}" style="margin-top:0">${q}</label>
+<div style="display:flex;gap:12px;align-items:center"><input type="checkbox" aria-label="Done" data-k="day.${k}.d${i}" data-rr="1" ${D['d'+i]?'checked':''}><input id="l${i}" list="dl${i}" data-k="day.${k}.l${i}" value="${esc(D['l'+i])}" placeholder="${ph}"></div>
+<datalist id="dl${i}">${steps.concat(opts.map(g=>g.title)).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>${steps.length?`<div class="chips" style="margin:8px 0 0">${steps.map(v=>`<button class="chip" data-act="pickstep" data-i="${i}" data-v="${esc(v)}">This week: ${esc(v)}</button>`).join('')}</div>`:''}${opts.length?'':`<p class="small" style="margin:6px 0 0">No goals in this area yet — <button class="link" data-go="goals">add one</button>.</p>`}</div>`});return cards[0]+`<div class="pair"><p class="pairlab">${PAIRLAB}</p><div class="pairgrid">${cards[1]}${cards[2]}</div></div>`})()}
+${(()=>{const H=habits(),dd=H.filter(g=>dueOn(g,d)),wk=H.filter(g=>g.freq==='weekly'),mo=H.filter(g=>g.freq==='monthly');return H.length?`<h3 style="margin-top:24px">Keep your habits</h3><div class="card">${dd.map(g=>habitRow(g,k)).join('')}${wk.map(g=>habitRow(g,wkey(d))).join('')}${mo.map(g=>habitRow(g,mkey(d))).join('')}${dd.length+wk.length+mo.length?'':'<p class="small" style="margin:0">No habits due today.</p>'}</div>`:`<p class="small" style="margin-top:14px">Already keeping some good habits, like daily prayer or church on Sunday? <button class="link" data-act="openHabits">Add them as habits</button> so you can check them off without crowding your goals.</p>`})()}
+<h2 style="margin-top:28px">My day</h2><div class="card">${sch.map(b=>`<div class="gl"><b style="min-width:5.5em">${b.time?fmtT(b.time):'Anytime'}</b><span style="flex:1 1 10em">${esc(b.t)}</span>${calMenu(gcal(b.t,k,b.time,b.mins),appleBtn('block',b.id))}<button class="link" data-act="sdel" data-v="${b.id}" aria-label="Remove">Remove</button></div>`).join('')||'<p class="small" style="margin:0 0 8px">Block out your day. Give each of today’s three a time so it actually happens.</p>'}
+<form class="add schedform" style="grid-template-columns:7em minmax(0,1fr) auto;margin-top:10px"><input type="time" id="schTm" aria-label="Time"><input id="schT" placeholder="What" aria-label="What"><button class="btn small">Add</button></form>
+<p class="small" style="margin:8px 0 0">Tip: tap “Add to calendar” and your phone will remind you${(S.alarm==null?10:+S.alarm)>0?' '+(+S.alarm||10)+' minutes before':(+S.alarm===0?' at the time':'')}. <button class="link" data-go="prefs">Change alarms</button></p>${canApple()&&sch.length?`<div class="row" style="margin-bottom:0">${ICS_URL?`<a class="btn small ghost" href="${esc(icsLink(sch.map(x=>({t:x.t,d:k,tm:x.time,m:x.mins}))))}">Add my whole day to Apple Calendar</a>`:`<button class="btn small ghost" data-act="icsday">Add my whole day to Apple Calendar</button>`}</div>`:''}</div>
+<h3>To-dos due</h3><div class="card">${td.map(todoRow).join('')||'<p class="small" style="margin:0">Nothing due today.</p>'}<div class="row" style="margin-bottom:0"><button class="link" data-go="todo">Open my to-do list</button></div></div>
+${evalBlock('day',k,'Evaluate · at the end of the day')}
+<div class="row" style="margin-top:22px"><button class="btn" data-act="sessdone" data-v="day">${sessDone('day')?'✓ Today’s planning is marked off':'Mark today’s planning done'}</button></div>`}
+function reportText(){const t=today(),ws=weekStart(t),wk=wkey(ws),W=S.week[wk]||{},SE=((S.sev||{}).week||{})[wk]||{},A=active().filter(g=>g.cat!=='plan'),WS=W.steps||{},pw=new Date(ws);pw.setDate(pw.getDate()-7);
+ let e=0,dn=0;A.concat(habits()).forEach(g=>{for(let i=0;i<7;i++){const d=new Date(pw);d.setDate(pw.getDate()+i);if(dueOn(g,d)){e++;dn+=isLog(dkey(d),g.id)?1:0}}});
+ const nm0=S.names[0]?S.names[0]+'’s':'My';
+ return [`${nm0} Upward check-in — week of ${ws.toLocaleDateString(undefined,{month:'long',day:'numeric'})}`,
+  outc()?`Working toward: ${outc()}`:'',
+  (SE.well||W.q1)?`What went well: ${SE.well||W.q1}`:'',
+  (SE.imp||W.q2)?`What I’m improving: ${SE.imp||W.q2}`:'',
+  A.length?'This week’s goals and steps:\n'+A.map(g=>`• ${g.title}${WS[g.id]?' — '+WS[g.id]:''}`).join('\n'):'',
+  e&&dn?`Last week I kept ${dn} of ${e} daily check-ins (${Math.round(dn/e*100)}%).`:'',
+  'Thanks for cheering me on!'].filter(Boolean).join('\n\n')}
+const LL=['Quality time','Words of affirmation','Acts of service','Gifts','Physical touch'];
+function vWeek(){const t=today(),ws=weekStart(t),days=[...Array(7)].map((_,i)=>{const x=new Date(ws);x.setDate(ws.getDate()+i);return x}),wk=wkey(ws),W=S.week[wk]||{},A=active(),dg=A.concat(habits()).filter(g=>['daily','weekdays','sunday'].includes(g.freq)),og=A.concat(habits()).filter(g=>g.freq==='weekly'),el=Math.min(7,Math.round((t-ws)/864e5)+1);
+ const pct=rid=>{let e=0,dn=0;A.filter(g=>rid==='plan'?g.cat==='plan':effRel(g)===rid).forEach(g=>{if(g.freq==='weekly'){e++;dn+=isLog(wk,g.id)?1:0}else if(['daily','weekdays','sunday'].includes(g.freq)){days.slice(0,el).forEach(d=>{if(dueOn(g,d)){e++;dn+=isLog(dkey(d),g.id)?1:0}})}});return e?Math.round(dn/e*100):null};
+ const bars=[['Planning','plan','var(--btn)'],...RELS.map(r=>[r.n,r.id,r.c])].map(([n,c,col])=>{const p=pct(c);return `<div class="bar"><span class="small">${n}</span><div style="display:flex;align-items:center;gap:8px"><i style="width:${p||0}%;min-width:4px;--c:${col}"></i><span class="small">${p==null?'no goals yet':p+'%'}</span></div></div>`}).join('');
+ const done=isLog(wk,'plan-week'),eg=A.filter(g=>g.cat!=='plan');
+return `<h2 style="margin-top:22px">Weekly planning · week of ${ws.toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h2><p class="muted">About 30 minutes. Work top to bottom — you’ll evaluate at the end.</p>
+<div class="card"><h3>1 · This week’s step for each goal</h3><p class="small">Open each goal. Write one step for this week — it shows up on your Today page. Then note what went well and what you can improve.</p>
+${(()=>{const in30=new Date(t);in30.setDate(in30.getDate()+30);const soon=eg.filter(g=>g.end&&parseD(g.end)<=in30);return soon.length?`<p class="tip" style="margin-top:0"><b>Finishing in the next 30 days:</b> ${soon.map(g=>esc(g.title)+' ('+fmtD(g.end)+')').join(' · ')}</p>`:''})()}
+${eg.map(g=>`<details class="goal"><summary><span class="gt">${esc(g.title)}</span>${catTag(g)}<span class="meta">${g.end?'by '+fmtD(g.end):''}${g.evals&&g.evals.length?' · last checked '+fmtD(g.evals[g.evals.length-1].d):''}</span></summary><div class="gbody"><label class="ql" for="st-${g.id}">This week’s step toward this goal</label><input id="st-${g.id}" data-k="week.${wk}.steps.${g.id}" value="${esc(((W.steps||{})[g.id])||'')}" placeholder="One small, specific step for this week">${evalForm(g)}<div class="row"><button class="btn small ghost" data-act="gstatus" data-s="done" data-v="${g.id}">Mark goal complete</button><button class="link" data-act="openGoal" data-v="${g.id}">Edit goal or plan</button></div></div></details>`).join('')||'<p class="small">No goals yet. <button class="link" data-go="goals">Set some</button>.</p>'}</div>
+<div class="card"><h3>2 · Look ahead</h3><label class="ql" for="${wk}q4">What’s on the calendar this week?</label><textarea id="${wk}q4" rows="2" data-k="week.${wk}.q4">${esc(W.q4)}</textarea>
+<label class="ql" for="${wk}q5">Date night or one-on-one time — when and what?</label><input id="${wk}q5" data-k="week.${wk}.q5" value="${esc(W.q5)}" placeholder="Friday 7 pm — walk and tacos"></div>
+<div class="card"><h3>3 · Love language plan${couple()?'':' for someone you love'}</h3><p class="small">Plan one way to show love each day so it actually happens.</p>
+${days.map((d,i)=>`<div class="three" style="grid-template-columns:4em minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin:6px 0;align-items:center"><b>${DAYN[i]}</b><select aria-label="${DAYN[i]} love language" data-k="week.${wk}.ll${i}"><option value="">Choose…</option>${LL.map(l=>`<option ${W['ll'+i]===l?'selected':''}>${l}</option>`).join('')}</select><input aria-label="${DAYN[i]} plan" data-k="week.${wk}.lt${i}" value="${esc(W['lt'+i])}" placeholder="What I’ll do"></div>`).join('')}</div>
+<div class="card"><h3>4 · Track your week</h3><p class="small">Check off your habits and recurring goals as you go.</p>
+<div class="scroll"><table class="week"><thead><tr><th>Goal</th>${days.map(d=>`<th>${DAYN[d.getDay()]}<br><span class="small">${d.getDate()}</span></th>`).join('')}</tr></thead><tbody>
+${dg.map(g=>`<tr><td>${esc(g.title)} ${catTag(g)}${g.status==='habit'?' <span class="small">· habit</span>':''}</td>${days.map(d=>`<td class="${dkey(d)===dkey(t)?'today':''}">${dueOn(g,d)?`<input type="checkbox" aria-label="${esc(g.title)} ${DAYN[d.getDay()]}" data-log="${dkey(d)}|${g.id}" ${isLog(dkey(d),g.id)?'checked':''}>`:'–'}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="8" class="small">No daily goals yet.</td></tr>`}
+</tbody></table></div>${og.length?`<h3 style="margin-top:14px">Once this week</h3>${og.map(g=>chk(wk,g)).join('')}`:''}
+<div class="bars">${bars}</div></div>
+${evalBlock('week',wk,'5 · Evaluate the week')}
+<div class="card"><h3>6 · Check in with your accountability partner</h3>${S.partner&&S.partner.name?`<p>Send <b>${esc(S.partner.name)}</b> a quick update. People who sent a friend a weekly progress report reached their goals far more often.</p>`:`<p>Optional: choose someone to send a quick weekly update to — a spouse, friend, parent or mentor. People who sent a friend a weekly progress report reached their goals far more often.</p><div class="two"><div><label class="ql" for="pn">Partner’s name</label><input id="pn" data-k="partner.name" value="${esc(S.partner&&S.partner.name)}" placeholder="Sam"></div><div><label class="ql" for="pc">Phone or email (for you)</label><input id="pc" data-k="partner.contact" value="${esc(S.partner&&S.partner.contact)}" placeholder="801-555-0100"></div></div>`}
+<div class="row"><button class="btn small" data-act="copyReport">${isLog(wk,'report')?'Copy my check-in again':'Copy my check-in message'}</button>${S.partner&&S.partner.contact&&/^[+\d][\d\s().-]{6,}$/.test(S.partner.contact)?`<a class="link" href="sms:${esc(S.partner.contact.replace(/[^\d+]/g,''))}">Open a text to ${esc(S.partner.name||'them')}</a>`:''}</div>
+<textarea id="reportOut" rows="8" readonly aria-label="Check-in message" hidden></textarea>
+<p class="small" style="margin:0">Copy it, then paste it into a text or email. Upward never sends anything for you.${S.partner&&S.partner.name?' <button class="link" data-go="prefs">Change partner</button>':''}</p></div>
+<div class="row"><button class="btn" data-act="sessdone" data-v="week">${sessDone('week')?'✓ Weekly planning is marked off':'Mark weekly planning done'}</button></div>`}
+function evalBlock(t,k,h,pre){const E=((S.sev||{})[t]||{})[k]||{};const f=(id,l,ph)=>`<label class="ql" for="ev-${t}-${id}">${l}</label><textarea id="ev-${t}-${id}" rows="2" data-k="sev.${t}.${k}.${id}" placeholder="${ph||''}">${esc(E[id])}</textarea>`;
+ return `<div class="card evalcard"><h3>${h}</h3>${pre||''}${f('well','What went well?','Even small wins count')}${f('imp','What can I improve?')}${f('learn','What did I learn?')}${f('change','Do any goals or plans need to change?','Make it smaller, change the time, ask for help…')}<p class="small" style="margin:10px 0 0">Need to change a goal or plan? <button class="link" data-go="goals">Adjust it on the Goals page</button>.</p></div>`}
+const SK={day:d=>dkey(d),week:d=>wkey(d),month:d=>mkey(d),year:d=>'Y'+d.getFullYear()};
+const sessDone=(t,d=today())=>!!(S.sess&&S.sess[t]&&S.sess[t][SK[t](d)]);
+const SESS=[['day','Daily planning','About 5 minutes · each morning','Today’s three, your day, habits and to-dos — then a quick check-in at night.'],['week','Weekly planning','About 30 minutes · each Sunday','Look back, choose this week’s step for each goal, plan date night and check in with your partner.'],['month','Monthly planning','About 30 minutes · start of each month','Finish or adjust goals ending soon, check your balance, start something new.'],['year','Yearly planning','About an hour · once a year','Celebrate the year, revisit your vision and choose the year’s goals.']];
+function streakDays(){let n=0;const d=today();if(!sessDone('day',d))d.setDate(d.getDate()-1);while(sessDone('day',d)&&n<2000){n++;d.setDate(d.getDate()-1)}return n}
+function sessHead(t,sub){return `<section class="pagehead"><div class="wrap"><button class="back" data-go="sessions">← Sessions</button><h1>${t}</h1><p>${sub}</p></div></section>`}
+const startBanner=()=>!S.done?`<div class="card banner"><div><h3>New here? Start with your why.</h3><p>About 15 minutes of honest questions, then you’ll set your goals.</p></div><button class="btn" data-go="start">${S.step>0?'Continue where I left off':'Start'}</button></div>`:'';
+function vSessions(){const d=today(),hist=[];['day','week','month','year'].forEach(t=>Object.entries(S.sess[t]||{}).forEach(([k,ts])=>hist.push({t,k,ts})));hist.sort((a,b)=>b.ts-a.ts);
+ const label=(t,k)=>t==='day'?fmtDue(k):t==='week'?'Week of '+fmtD(k.slice(1)):t==='month'?parseD(k.slice(1)+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'}):k.slice(1);
+ const when={day:'Today',week:'This week',month:'This month',year:'This year'},st=streakDays();
+ return `<section class="pagehead"><div class="wrap"><h1>Sessions</h1><p>Your planning sessions. Do each one, then mark it off.</p></div></section>
+<div class="wrap">${startBanner()}${whyMini()}
+<div class="sgrid">${SESS.map(([t,n,time,desc])=>{const dn=sessDone(t,d);return `<div class="card sess ${dn?'done':''}"><div class="sh"><h3>${n}</h3><span class="st">${dn?'✓ Done':when[t]}</span></div><p class="small" style="margin:0 0 6px">${time}</p><p style="margin:0 0 14px">${desc}</p><button class="btn small ${dn?'ghost':''}" data-go="${t}">${dn?'Open again':'Start'}</button></div>`}).join('')}</div>
+${st>1?`<p class="tip">You’ve done daily planning ${st} days in a row. Keep it going!</p>`:''}
+<h2 style="margin-top:26px">Sessions you’ve done</h2><div class="card">${hist.slice(0,40).map(h=>`<div class="gl"><span style="color:var(--btn);font-weight:800" aria-hidden="true">✓</span><span style="flex:1">${SESS.find(x=>x[0]===h.t)[1]}</span><span class="small">${label(h.t,h.k)}</span></div>`).join('')||'<p class="small" style="margin:0">When you finish a session, tap “Mark … done” at the bottom and it shows up here.</p>'}</div></div>`}
+function vDay(){return sessHead('Daily planning',new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' · about 5 minutes')+`<div class="wrap">${whyMini()}${vToday()}</div>`}
+function vWeekP(){return sessHead('Weekly planning','About 30 minutes')+`<div class="wrap">${whyMini()}${vWeek()}</div>`}
+function vMonth(){const d=today(),mk=mkey(d),M=(S.month||{})[mk]||{},A=active().filter(g=>g.cat!=='plan'),lim=new Date(d);lim.setDate(lim.getDate()+45);
+ const soon=A.filter(g=>g.end&&parseD(g.end)<=lim).sort((a,b)=>a.end.localeCompare(b.end)),I=S.goals.filter(g=>g.status==='idea'),doneM=S.goals.filter(g=>g.status==='done'&&(g.doneOn||'').startsWith(mk.slice(1)));
+ return sessHead('Monthly planning',d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+' · about 30 minutes')+`<div class="wrap">${whyMini()}
+<div class="card"><h3>1 · Goals finishing soon</h3><p class="small">Finish it, or adjust the goal or plan so it still fits.</p>${soon.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}<br><span class="small">by ${fmtD(g.end)}</span></span><button class="btn small ghost" data-act="gstatus" data-s="done" data-v="${g.id}">Complete</button><button class="link" data-act="openGoal" data-v="${g.id}">Adjust</button></div>`).join('')||'<p class="small" style="margin:0">No goals finishing in the next six weeks.</p>'}</div>
+<div class="card"><h3>2 · Check your balance</h3><p class="small">One to three goals in each vision area is plenty.</p>${RELS.map(r=>{const n=A.filter(g=>effRel(g)===r.id).length;return `<div class="gl"><span style="flex:1">${r.n}</span><b>${n} goal${n===1?'':'s'}</b>${n?'':`<button class="link" data-go="goals">Add one</button>`}</div>`}).join('')}</div>
+<div class="card"><h3>3 · Start something new?</h3><p class="small">Ready for a new goal? Start one of your future ideas.</p>${I.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}</span><button class="btn small" data-act="newgoal" data-idea="${g.id}" data-cat="${g.cat}" data-t="${esc(g.title)}">Start</button></div>`).join('')||'<p class="small" style="margin:0">No future ideas saved. <button class="link" data-act="openIdeas">Add some</button></p>'}</div>
+${evalBlock('month',mk,'4 · Evaluate the month',doneM.length?`<p>You finished <b>${doneM.length}</b> goal${doneM.length>1?'s':''} this month: ${doneM.map(g=>esc(g.title)).join(' · ')}.</p>`:'')}
+<div class="row"><button class="btn" data-act="sessdone" data-v="month">${sessDone('month')?'✓ Monthly planning is marked off':'Mark monthly planning done'}</button></div></div>`}
+function vYear(){const d=today(),y=d.getFullYear(),yk='Y'+y,Y=(S.year||{})[yk]||{},doneY=S.goals.filter(g=>g.status==='done'&&(g.doneOn||'').startsWith(String(y))),I=S.goals.filter(g=>g.status==='idea');
+ return sessHead('Yearly planning',y+' · about an hour')+`<div class="wrap">${whyMini()}
+<div class="card"><h3>1 · Celebrate the year</h3><p>${doneY.length?`You finished <b>${doneY.length}</b> goal${doneY.length>1?'s':''} this year${doneY.length<=12?': '+doneY.map(g=>esc(g.title)).join(' · '):''}.`:'Every bit of progress counts — even the goals you adjusted.'}</p>
+</div>
+<div class="card"><h3>2 · Revisit your vision</h3><label class="ql" for="yv">My whole-life vision</label><textarea id="yv" rows="2" data-k="outcome">${esc(S.outcome)}</textarea>
+${RELS.map(r=>`<div class="vision" style="--s:${r.s};margin:16px 0 8px;padding:12px 16px"><h3 style="margin:0">${r.n}</h3></div>${areasIn(r.id,false).map(k=>`<label class="ql" for="yav-${k}">${esc(C(k).n)} vision</label><textarea id="yav-${k}" rows="2" data-k="areav.${k}" placeholder="${esc(C(k).vph)}">${esc(S.areav[k])}</textarea>`).join('')}`).join('')}</div>
+<div class="card"><h3>3 · Choose this year’s goals</h3><p>Pick one to three goals in each vision area, each with a finish date and a plan. Goals that stuck can become habits.</p><div class="row"><button class="btn small" data-go="goals">Open my goals</button><button class="btn small ghost" data-act="openHabits">Habits</button></div>${I.length?`<p class="small" style="margin:10px 0 4px">Or start one of your future ideas:</p>${I.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}</span><button class="btn small" data-act="newgoal" data-idea="${g.id}" data-cat="${g.cat}" data-t="${esc(g.title)}">Start</button></div>`).join('')}`:''}</div>
+${evalBlock('year',yk,'4 · Evaluate the year')}
+<div class="row"><button class="btn" data-act="sessdone" data-v="year">${sessDone('year')?'✓ Yearly planning is marked off':'Mark yearly planning done'}</button></div></div>`}
+
+/* ---------- Learn ---------- */
+const GM_COLS=[['Love God','Spiritual',['Grow faith in Christ','Repentance: make a plan, act on the plan','Make and keep covenants','The Holy Ghost','Endure to the end']],['Love others','Social · Temporal',['','','','','']],['Love self','Physical · Intellectual · Emotional',['','','','','']]];
+const GM_STEPS=['Learn from an expert','Plan (how)','Reach the goal','Receive the reward','Evaluate, pick the next goal, repeat'];
+const GOSPEL_HTML=(()=>{const ar='<div class="gm-ar" aria-hidden="true">↓</div>';let h='<div class="gm" role="img" aria-label="The gospel goal model: a main vision of eternal life leads to three vision areas — love God, love others and love self. Each has a goal, then learn from an expert, plan, reach the goal, receive the reward, and evaluate, pick the next goal and repeat, which loops back to the goal.">';
+ h+='<div class="gm-top"><b>Main vision (why)</b><span>Eternal life: become like Christ, return to God</span></div>';
+ h+=ar+ar+ar;
+ h+=GM_COLS.map(c=>`<div class="gm-v"><b>Vision area</b><span>${c[0]}</span></div>`).join('')+ar+ar+ar;
+ h+=GM_COLS.map(c=>`<div class="gm-g"><b>Goal (what)</b><span>${c[1]}</span></div>`).join('')+ar+ar+ar;
+ GM_STEPS.forEach((st,i)=>{h+=GM_COLS.map(c=>`<div class="gm-s"><b>${st}</b>${c[2][i]?`<span>${c[2][i]}</span>`:''}${i===4?'<em>↻ back to a new goal</em>':''}</div>`).join('');if(i<4)h+=ar+ar+ar});
+ return h+'</div><p class="small" style="margin-top:10px">The gospel pattern is a goal pattern. In loving God: grow faith in Christ (learn from the expert), repent (make a plan and act on it), make and keep covenants (reach the goal), receive the Holy Ghost (the reward), and endure to the end (evaluate, pick the next goal, repeat). The same steps work for loving others and loving yourself.</p>'})();
+const LESSONS=[
+{id:'gospelmodel',sec:'goals',t:'The gospel goal model',b:GOSPEL_HTML},
+{id:'godfirst',sec:'god',cat:'spiritual',t:'Start with God',b:'<p>Loving God is the first and great commandment, and it’s the root of every other relationship. When you feel His love, it’s easier to love yourself and to be patient with others.</p><p>You don’t have to do everything at once. Pick one or two small, steady things: prayer before you pick up your phone, scripture study at the same time each day, taking the sacrament each Sunday, the temple, Come, Follow Me, or Family Home Evening.</p><blockquote>“By small and simple things are great things brought to pass.”<cite>Alma 37:6</cite></blockquote>',try:'Pray before you pick up your phone each morning this week.',goal:'Pray before I pick up my phone each morning'},
+{id:'serve',sec:'god',cat:'spiritual',t:'Serving others is serving God',b:'<blockquote>“When ye are in the service of your fellow beings ye are only in the service of your God.”<cite>Mosiah 2:17</cite></blockquote><p>All three loves blend together. When you serve your spouse, your kids, a friend or the people in your calling, you are loving God too — and it helps you forget yourself and feel closer to Him.</p>',try:'Do one quiet act of service this week and notice how it changes how you feel.',goal:'One quiet act of service each week'},
+{id:'body',sec:'self',cat:'physical',t:'Take care of your body',b:'<p>Your body and spirit are linked. When you’re tired, hungry, thirsty or never moving, everything feels harder — including patience with the people you love. Start with the basics: food, water, exercise, sleep and breath.</p><p class="small">Talk to your doctor before starting a new diet, supplement or exercise program.</p>',try:'Pick one basic — water, sleep or a daily walk — and keep it for seven days.',goal:'Drink 8 cups of water a day'},
+{id:'grow',sec:'self',cat:'intellectual',t:'Always be working toward something',b:'<p>When life gets dull, boredom turns into irritation — and irritation turns into fights. Learning, growing and having interests bring joy and lower stress. Pick one skill or subject and stay with it for 90 days.</p>',try:'Choose one thing you want to learn, and spend 20 minutes on it three times this week.',goal:'Spend 20 minutes learning something new 3 times a week'},
+{id:'vgp',sec:'goals',t:'Vision, goal, plan',b:'<p>Many people mix these up, and that’s why their goals fizzle. Each answers a different question:</p><div class="ladder"><div><b>Vision</b> What does it look like, and why does it matter? — <em>A healthy, strong body</em></div><div><b>Goal</b> What exactly, and by when? — <em>Walk 30 minutes, 5 days a week, through March 31</em></div><div><b>Plan</b> How, when, where? — <em>6:30 am with my neighbor; shoes by the door</em></div></div><p><b>Don’t know how yet?</b> Make your first goal a learning goal: research it, read a book, take a class or find a coach. Then set the real goal.</p>'},
+{id:'smartl',sec:'goals',t:'SMART goals',b:'<p>A good goal is <b>Specific</b> (exactly what), <b>Measurable</b> (you can tell if you did it), <b>Action-oriented</b> (something you do, with a plan), <b>Realistic</b> (stretching but doable) and <b>Time-bound</b> (it has a finish date). The letters on each goal light up as it gets there.</p><p>Keep just one to three goals in each vision area. Save the rest as future ideas.</p>'},
+{id:'habitl',sec:'goals',t:'Habits aren’t goals',b:'<p>Things you already do faithfully — daily prayer, scripture study, church on Sunday — are habits. Keep them going and check them off, but don’t count them as goals. When a goal sticks, it becomes a habit and makes room for the next one.</p><p>In one study, a new daily habit took 66 days on average to feel automatic (anywhere from 18 to 254 days), and missing a single day didn’t derail it.</p><p class="small">Lally et al., European Journal of Social Psychology, 2010</p>'},
+{id:'evall',sec:'goals',t:'Evaluate: what went well, what to improve',b:'<p>Check in on every goal each week. First, what went well — even small wins show you what works. Then, what can you improve? When a goal gets hard, adjust instead of quitting: make it smaller, change the time or place, ask for help, or turn it into a learning goal.</p>'},
+{id:'sessl',sec:'goals',t:'Plan every day, week, month and year',b:'<p>Goals fade when there’s no set time to look at them. Sessions give you that time:</p><ul><li><b>Daily</b> (5 minutes): one way to love God, yourself and others today.</li><li><b>Weekly</b> (30 minutes): look back, choose this week’s step for each goal.</li><li><b>Monthly</b> (30 minutes): finish or adjust goals ending soon, start something new.</li><li><b>Yearly</b> (an hour): celebrate, revisit your vision and choose the year’s goals.</li></ul><blockquote>“When performance is measured, performance improves. When performance is measured and reported, the rate of improvement accelerates.”<cite>Thomas S. Monson, October 1970 general conference, sharing a principle of industrial management</cite></blockquote>'},
+{id:'research',sec:'goals',t:'What research says about goals',b:'<ul><li>About <b>90%</b> of studies in an early review found specific, challenging goals beat easy goals, “do your best” or no goals. <span class="small">(Locke and colleagues, 1981; Locke &amp; Latham, 2002)</span></li><li>People who wrote down their goals and actions and sent a friend a weekly progress report were the most likely to succeed: <b>76%</b> vs <b>43%</b>. <span class="small">(Gail Matthews, Dominican University, 2015)</span></li><li>Across <b>94 studies</b>, “if-then” plans — when, where and how — gave a medium-to-large boost to reaching goals. <span class="small">(Gollwitzer &amp; Sheeran, 2006)</span></li><li>Newlyweds still married six years later turned toward each other’s bids for connection <b>86%</b> of the time; those who divorced, <b>33%</b>. <span class="small">(John Gottman)</span></li><li>Arguments about money predicted divorce more strongly than any other disagreement. <span class="small">(Dew, Britt &amp; Huston, 2012)</span></li></ul>'},
+{id:'circle',sec:'others',cat:'social',t:'The circle: how to move people with love',b:'<svg viewBox="0 0 364 430" role="img" aria-label="The circle: get in with pre-approach and approach, go around understand, acknowledge, present and trial close, then step out with the final close. An objection after the close goes back to understand." style="width:100%;max-width:420px;display:block;margin:8px auto 14px"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a736a"/></marker></defs><g font-family="Plus Jakarta Sans,system-ui,sans-serif" font-size="13" font-weight="700" text-anchor="middle"><rect x="10" y="8" width="150" height="46" rx="12" fill="#9cc7a7"/><text x="85" y="36" fill="#2b2a28">1 Pre-approach</text><rect x="200" y="8" width="150" height="46" rx="12" fill="#3f78b0"/><text x="275" y="29" fill="#fff">2 Approach</text><text x="275" y="45" fill="#fff" font-size="10" font-weight="500">Earn time · break the ice</text><path d="M160 31H196" stroke="#7a736a" stroke-width="2" marker-end="url(#ah)"/><path d="M275 54V78H190V96" stroke="#7a736a" stroke-width="2" fill="none" marker-end="url(#ah)"/><circle cx="180" cy="200" r="98" fill="none" stroke="#ede5d8" stroke-width="40"/><g fill="#2b2a28"><circle cx="180" cy="102" r="36" fill="#6e9fd3"/><text x="180" y="98">3</text><text x="180" y="114" font-size="11.5">Understand</text><circle cx="278" cy="200" r="36" fill="#eaa5b5"/><text x="278" y="196">4</text><text x="278" y="212" font-size="10.5">Acknowledge</text><circle cx="180" cy="298" r="36" fill="#eaa5b5"/><text x="180" y="290">5</text><text x="180" y="304" font-size="10.5">Goal &amp;</text><text x="180" y="317" font-size="10.5">plan</text><circle cx="82" cy="200" r="36" fill="#9cc7a7"/><text x="82" y="196">6</text><text x="82" y="212" font-size="11">Trial close</text></g><text x="180" y="196" font-size="12" fill="#7a736a">Ask,</text><text x="180" y="212" font-size="12" fill="#7a736a">don’t tell</text><path d="M64 160A118 118 0 0 1 140 90" stroke="#7a736a" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/><text x="6" y="84" font-size="11" font-weight="600" fill="#7a736a" text-anchor="start">Objection?</text><text x="6" y="98" font-size="11" font-weight="600" fill="#7a736a" text-anchor="start">Go around again</text><path d="M58 228V388H100" stroke="#7a736a" stroke-width="2" fill="none" marker-end="url(#ah)"/><text x="48" y="300" font-size="11" font-weight="600" fill="#7a736a" transform="rotate(-90 48 300)">Ready? Step out</text><rect x="104" y="366" width="170" height="46" rx="12" fill="#3f78b0"/><text x="189" y="394" fill="#fff">7 Final close</text><path d="M274 389H340V84H220" stroke="#7a736a" stroke-width="2" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/><text x="352" y="250" font-size="11" font-weight="600" fill="#7a736a" transform="rotate(-90 352 250)">Objection after the close? Back to Understand</text></g></svg><p><b>Get in:</b> prepare and pick the right moment (pre-approach). Then earn their time, and when you meet, break the ice and build the relationship before you jump in (approach).</p><p><b>Go around the circle</b> until they’re ready. <b>Understand</b> where they are now with situation, problem and implication questions. <b>Acknowledge</b> their pain (“So what I’m hearing is… is that right?”), then find the why — where they want to go: “What does your dream outcome look like?” <b>Goal &amp; plan</b> is the presentation: the what (a SMART goal) and the how (the steps). When selling, you show them the solution as benefits to them. At home or church, you work out the goal and steps together. Then <b>trial close</b>: “How will it feel when…?”</p><p><b>An objection isn’t a step</b> — it means go around again: listen, understand, acknowledge, and at step 5 answer with one technique instead of repeating the whole goal and plan. Then trial close again.</p><p><b>Step out</b> with the final close: ask for a decision, then be quiet. If a new objection comes up at the close, go back to <b>understand</b> and around again. Most yeses take several trips around.</p><p class="small">Understand finds where they are now. Acknowledge finds the why. Goal &amp; plan finds the what and the how — the same vision → goal → plan you use for your own goals.</p>',try:'In one conversation this week, acknowledge before you suggest anything: “So what I’m hearing is… is that right? That makes sense.”',goal:'Say “I can understand that” before I suggest anything'},
+{id:'love',sec:'others',cat:'social',t:'Lead with love',b:'<p>There are three ways to move someone: coercion (force), manipulation (guilt, tricks, pressure) and persuasion (helping them see it for themselves). Only persuasion lasts — and only persuasion leaves the other person better off.</p><p>People change when the benefit looks bigger than the cost <em>to them</em>. At home, the cost is rarely money. It’s time, effort, pride and the comfort of changing nothing.</p><blockquote>“Only by persuasion, by long-suffering, by gentleness and meekness, and by love unfeigned.”<cite>Doctrine and Covenants 121:41</cite></blockquote>',try:'Before your next hard talk, ask yourself: “What do I really want — for them, for me, and for us?”',goal:'Ask myself “What do I really want for us?” before each hard conversation'},
+{id:'ask',sec:'others',cat:'social',t:'Ask, don’t tell',b:'<p>Telling someone how to see things says they’re wrong, so they push back. Asking lets them discover it — and people act on their own reasons.</p><ul><li><b>Situation:</b> “Walk me through what this week has felt like for you.”</li><li><b>Problem:</b> “What’s been the hardest part?”</li><li><b>Implication:</b> “How has that been affecting you? And us?”</li><li><b>Acknowledge:</b> “So what I’m hearing is… is that right?” “That makes sense.” Then find where they want to go: “What would you love this to look like?”</li><li><b>Need-payoff:</b> “What will it be like when Sunday nights aren’t stressful anymore?”</li></ul><p>When a problem shows up, don’t jump to the fix. Stay curious a little longer, and acknowledge before you suggest anything.</p>',try:'Ask your spouse one implication question this week — then just listen.',goal:'Ask my spouse one “how is that affecting you?” question each week'},
+{id:'halt',sec:'others',cat:'social',t:'Pick the right moment',b:'<p>Check H.A.L.T. in them and in you: <b>Hungry, Angry, Lonely, Tired.</b> If any are true, wait. The same words land very differently at 10 pm on an empty stomach.</p><p>Then ask for a specific time: “Could we sit down tonight after the kids are in bed? I’d love to understand how you’re feeling about our budget.”</p>',try:'Before your next serious talk, check H.A.L.T. and ask for a specific time.',goal:'Check H.A.L.T. before every serious conversation'},
+{id:'safe',sec:'others',cat:'social',t:'Make it safe (Crucial Conversations)',b:'<p>When people don’t feel safe, they go to <b>silence</b> (shut down) or <b>violence</b> (attack). When you see either one, step out of the topic and rebuild safety:</p><ul><li><b>Start with heart:</b> What do I really want here?</li><li><b>Mutual purpose:</b> “We both want the same thing.”</li><li><b>Mutual respect:</b> Show you value them, even when you disagree.</li><li><b>Contrasting:</b> “I don’t mean ___. I do mean ___.”</li></ul>',try:'Use one contrasting statement this week: “I don’t mean… I do mean…”',goal:'Say “We both want the same thing” when a talk gets tense'},
+{id:'horsemen',sec:'others',cat:'social',t:'The four habits that break relationships',b:'<p>Marriage research from Dr. John Gottman names four habits that predict trouble — and what to do instead:</p><ul><li><b>Criticism</b> → talk about the problem and how you feel, not their character.</li><li><b>Contempt</b> → show appreciation; no eye-rolls or sarcasm.</li><li><b>Defensiveness</b> → own your part, even a small one.</li><li><b>Stonewalling</b> → take a short break to calm down, then come back.</li></ul><p>And turn toward each other’s small bids for attention — a comment, a smile, a question. They add up.</p>',try:'Each day, notice one bid for connection from your spouse and turn toward it.',goal:'Turn toward one bid for connection from my spouse each day'},
+{id:'push',sec:'others',cat:'social',t:'When they push back',b:'<p>A concern usually means they care — it isn’t a step, it means go around the circle again. Slow down. Never skip the first three steps:</p><ol><li><b>Listen</b> — hear them all the way out.</li><li><b>Confirm</b> — “So your concern is…?” Saying it back often solves it.</li><li><b>Acknowledge</b> — “That makes sense. I’d wonder about that too.”</li><li><b>Choose a response</b> — curiosity first: “What makes you say that?”</li><li><b>Answer briefly</b> and honestly.</li><li><b>Move toward a decision</b> together.</li></ol>',try:'Next time you disagree, confirm what they said before you answer.',goal:'Repeat back my spouse’s concern before I answer'},
+{id:'improv',sec:'others',cat:'social',t:'Listen to build, not to win',b:'<p>Borrow from improv: everything they say is an offer you can build on. Say “yes, and…” instead of “yes, but…”. Look for the win-win — winning the argument loses the person.</p><p>Your body and tone speak before your words. Sit open and relaxed, make eye contact, and keep your voice calm.</p>',try:'Catch yourself saying “yes, but” and switch it to “yes, and.”',goal:'Say “yes, and” instead of “yes, but” in conversations'},
+{id:'questions',sec:'self',cat:'emotional',t:'Ask yourself better questions',b:'<p><b>Victim questions</b> start with why or who and go in circles: “Why does this always happen to me?” <b>Responsible questions</b> start with what or how and lead to action: “What can I do right now?” “How can I get this done?”</p><p>When you feel stuck, ask: Is this permanent? Is it everywhere? Is it all me? Usually the honest answer is no. Then take one small step — control comes back with action.</p>',try:'When frustrated, ask “What can I do today?” instead of “Why me?”',goal:'Turn one “why me?” into “what can I do?” each day'},
+{id:'languages',sec:'others',cat:'social',t:'Speak their love language',b:'<p>People feel loved in different ways: <b>quality time, words of affirmation, acts of service, gifts</b> and <b>physical touch</b>. Most of us give love the way we like to receive it — which may not be what our spouse needs.</p><p>Ask your spouse which ones matter most, then plan them into your week so they actually happen. The weekly plan has a spot for this.</p>',try:'Ask your spouse to rank the five, then plan one for each day this week.',goal:'Plan one love language for my spouse each day'},
+{id:'regulate',sec:'self',cat:'emotional',t:'Calm yourself first',b:'<p>No one else is in charge of regulating your emotions — that’s your job, and when you can do it, you have more to give.</p><ul><li>Notice your body: a racing heart and tight chest mean you’re flooded.</li><li>Name it: “I’m feeling ___ because ___.”</li><li>Breathe slowly, with long exhales.</li><li>Take a 20-minute break if you need one — and promise to come back.</li><li>Talk to yourself like you’d talk to a good friend.</li></ul>',try:'Agree on a calm-down signal with your spouse and a time to come back.',goal:'Take a 20-minute break instead of escalating'},
+{id:'choice',sec:'others',cat:'social',t:'Help without pushing',b:'<p>Say out loud that it’s their choice — people resist being told. Try the 1–10 question: “How ready are you, 1 to 10?” then “Why not a lower number?” They’ll name their own reasons to move.</p><p>Skip “What’s stopping you?” — it makes people list reasons not to. Instead, gently ask “why does that matter?” a few times until you reach the real reason, then ask, “What’s your next step, if any?”</p>',try:'Use the 1–10 question with someone you love this week.',goal:'Use the 1–10 readiness question instead of giving advice'}];
+const LSEC=[['god','Loving God','Resources and ideas for your relationship with God.'],['self','Loving yourself','Taking care of your body, mind and heart.'],['others','Loving others — and helping them grow','Your marriage, family and friends, money and home — and how to help other people make changes with love, using the same steps this app uses.'],['goals','Goal setting','How to set goals that last.']];
+function lessonCard(l){return `<details class="goal" style="background:var(--card)"><summary><span class="gt">${l.t}</span>${S.lessons[l.id]?'<span class="tag" style="--c:var(--self)">Done</span>':''}</summary><div class="gbody">${l.b}${l.try?`<div class="tip"><b>Try it this week:</b> ${l.try}</div>`:''}
+<div class="row">${l.goal?`<button class="btn small" data-act="lgoal" data-v="${l.id}">Make this a goal</button>`:''}<label class="check"><input type="checkbox" data-k="lessons.${l.id}" data-rr="1" ${S.lessons[l.id]?'checked':''}> <span>Mark lesson done</span></label></div></div></details>`}
+function vLearn(){const n=LESSONS.filter(l=>S.lessons[l.id]).length;return `<section class="pagehead"><div class="wrap"><h1>Learn</h1><p>Resources for loving God, yourself and others — and for setting goals that last. ${n} of ${LESSONS.length} lessons done.</p></div></section>
+<div class="wrap" style="padding-top:18px"><p class="small">Educational only — shared from study and experience, not professional advice, counseling or therapy.</p>
+${LSEC.map(([id,t,d])=>{const r=relById(id),L=LESSONS.filter(l=>l.sec===id),cats=r?areasIn(r.id,false).filter(k=>C(k).tips&&C(k).tips.length):[];return `<div class="vision" style="--s:${r?r.s:'var(--soft)'};margin:26px 0 10px"><h2 style="margin:0 0 4px">${t}</h2><p class="small" style="margin:0;color:inherit">${d}</p></div>
+${cats.length?`<details class="tips"><summary>Tips &amp; resources · ${cats.map(k=>esc(C(k).n)).join(', ')}</summary>${cats.map(k=>`<p style="margin:10px 0 4px"><b>${esc(C(k).n)}</b></p><ul style="margin:0">${C(k).tips.map(x=>`<li>${x}</li>`).join('')}</ul>${C(k).note?`<p class="small">${C(k).note}</p>`:''}`).join('')}<p class="small"><b>Shared from personal experience — not professional advice.</b></p></details>`:''}
+${L.map(lessonCard).join('')}`}).join('')}</div>`}
+
+/* ---------- My why ---------- */
+function vPrefs(){const sec=STEPS.filter(s=>s.q).map(s=>{const rows=s.q.qs.map(([id,l])=>{const v=people().map(p=>get(id,p)).filter(Boolean);return v.length?`<p class="small" style="margin:10px 0 2px"><b>${l}</b></p>${people().map(p=>get(id,p)?`<p style="margin:0 0 4px">${couple()?`<b>${nm(p)}:</b> `:''}${esc(get(id,p))}</p>`:'').join('')}`:''}).join('');
+ return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${s.q.t}</h3><button class="link" data-act="gostep" data-v="${s.id}">Edit</button></div>${rows||'<p class="small">Not answered yet.</p>'}</div>`}).join('');
+return `<section class="pagehead"><div class="wrap"><h1>Settings</h1><p>Your people, reminders, backup and your setup answers.</p></div></section>
+<div class="wrap" style="padding-top:22px"><div class="card"><h3>Who is using Upward</h3><div class="opts">${opt('mode','single','Just me')}${opt('mode','couple','Couple')}</div><div class="two">${people().map(p=>`<div><label class="ql" for="snm${p}">Name ${p+1}</label><input id="snm${p}" data-k="names.${p}" value="${esc(S.names[p])}"></div>`).join('')}</div></div>
+<div class="card"><h3>Accountability partner</h3><p class="small">Optional. Each week, Upward writes a short check-in message for you to send them.</p><div class="two"><div><label class="ql" for="spn">Name</label><input id="spn" data-k="partner.name" value="${esc(S.partner&&S.partner.name)}"></div><div><label class="ql" for="spc">Phone or email</label><input id="spc" data-k="partner.contact" value="${esc(S.partner&&S.partner.contact)}"></div></div></div>
+<div class="card"><h3>Calendar alarms</h3><p class="small">When you add something to Apple Calendar, your phone will remind you. Things without a time remind you at 8 AM that day. Google Calendar uses your Google notification settings.</p><label class="ql" for="alarmSel">Remind me</label><select id="alarmSel" data-k="alarm" data-num="1">${[[-1,'No alarm'],[0,'At the time of the event'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before'],[60,'1 hour before']].map(([v,l])=>`<option value="${v}" ${(S.alarm==null?10:+S.alarm)===v?'selected':''}>${l}</option>`).join('')}</select></div>
+<div class="card"><h3>Back up or move your data</h3><p class="small">Your answers are private to you and saved in this browser. Copy a backup to keep it safe or to move it to another device.</p><div class="row"><button class="btn small" data-act="copy">Copy my backup</button></div><textarea id="backupOut" rows="3" readonly aria-label="Backup text" hidden></textarea>
+<label class="ql" for="restoreIn">Restore from a backup</label><textarea id="restoreIn" rows="3" placeholder="Paste your backup here"></textarea><div class="row"><button class="btn small ghost" data-act="restore">Restore</button><button class="link" data-act="reset" id="resetBtn">Erase everything and start over</button></div></div>
+<div class="card"><h3>My setup answers</h3><p class="small">Everything you wrote in the setup questions. Come back whenever you need to remember why you started.</p><details class="tips"><summary>Show my answers</summary>${sec}</details><div class="row"><button class="btn small ghost" data-act="gostep" data-v="approach">Go through the setup questions again</button></div></div>
+<h2 style="margin-top:30px" id="disclaimer">Disclaimer</h2><div class="card"><p><b>Upward is for education and personal growth only.</b> It is not therapy, counseling, marriage or family therapy, medical, mental health, nutrition, fitness, legal, tax or financial advice, and it is not a substitute for advice from a licensed professional who knows your situation.</p>
+<p>The lessons, tips and resources in Upward are shared from personal study and experience. They may not be right for you. Talk to your doctor before changing your diet, exercise or supplements, and to a qualified financial, tax or legal professional before making money decisions.</p>
+<p>Using Upward, or talking with the person who shared it with you, does not create a counseling, therapeutic, medical or other professional relationship. You are solely responsible for your choices and their results. To the fullest extent allowed by law, the creator of Upward is not liable for any loss, injury or damage arising from your use of it. No result is promised.</p>
+<p><b>Your privacy:</b> your answers are saved on your own device (and, inside Claude, privately to your account). When you tap “Add to Apple Calendar” or “Add to Google Calendar,” that event’s title and time are sent to the calendar service only to create the event. Upward saves nothing.</p>
+<p><b>If you are in crisis:</b> if you or someone else is in danger, call 911 or your local emergency number. In the US, call or text 988 for the Suicide &amp; Crisis Lifeline, or call the National Domestic Violence Hotline at 1-800-799-7233. If there is abuse in your relationship, please seek professional help — some steps in this app, like talking things through together, may not be safe.</p></div></div>`}
+
+/* ---------- Router & events ---------- */
+const VIEWS={newgoal:vNewGoal,home:vHome,start:vStart,goals:vGoals,sessions:vSessions,day:vDay,week:vWeekP,month:vMonth,year:vYear,todo:vTodo,learn:vLearn,prefs:vPrefs};
+const ALIAS={plan:'day',why:'prefs'};
+const route=()=>{let h=location.hash.slice(1);h=ALIAS[h]||h;return VIEWS[h]?h:(h?'home':(S.done?'sessions':'home'))};
+function render(){const r=route();document.body.dataset.view=r;$('#view').innerHTML=VIEWS[r]();const tb=document.querySelector('.tabs .on');if(tb)tb.parentNode.scrollLeft=tb.offsetLeft-tb.parentNode.offsetLeft-16;const nk=['day','week','month','year'].includes(r)?'sessions':r==='newgoal'?'goals':r;document.querySelectorAll('nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===nk))}
+function go(v){if(route()===v&&location.hash){render()}else location.hash=v;scrollTo(0,0)}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+function step(n){S.step=Math.max(0,Math.min(n,STEPS.length-1));save();if(route()!=='start')go('start');else{render();scrollTo(0,0)}}
+const ACT={
+next(){const sid=STEPS[S.step].id;if(/^g(God|Self|Others)$/.test(sid))obAdd({gGod:'god',gSelf:'self',gOthers:'others'}[sid],true);if(sid==='setup'){if(!S.mode){$('#msg').textContent='Choose “Just me” or “My spouse and me” to continue.';return}if(!S.agree){$('#msg').textContent='Please check the box to show you understand the disclaimer.';return}}step(S.step+1)},
+back(){step(S.step-1)},
+gostep(b){step(IX(b.dataset.v))},
+set(b){S[b.dataset.k]=b.dataset.v;save();render()},
+pick(b){S.obj={pick:b.dataset.v,iso:null};save();render()},
+iso(b){S.obj.iso=b.dataset.v;save();render()},
+another(){if(S.obj.pick&&!S.concerns.includes(S.obj.pick))S.concerns.push(S.obj.pick);S.obj={};delete S.a.c_listen;delete S.a.c_mine;save();render();scrollTo(0,0)},
+trial(){S.done=true;S.firstPlan='trial';save();go('day');toast('One-week trial: just daily planning')},
+finish(b){S.done=true;save();go(b.dataset.v)},
+addex(b){addGoal(b.dataset.cat,C(b.dataset.cat).ex[+b.dataset.i],S.goalTab==='habit'?'habit':'active',b.dataset.rel)},
+learnfirst(b){const i=document.getElementById('new-'+b.dataset.rel+'-'+b.dataset.cat);if(i){i.value='Learn how to ';i.focus();toast('Finish the sentence: research, a book, a class or a coach')}},
+gtab(b){S.goalTab=b.dataset.v;save();render()},
+gstatus(b){const g=S.goals.find(x=>x.id===b.dataset.v);if(!g)return;g.status=b.dataset.s;if(g.status==='done')g.doneOn=dkey(today());openId=g.status==='active'?g.id:'';save();render();toast(g.status==='done'?'Goal complete — well done!':g.status==='idea'?'Moved to ideas for later':g.status==='habit'?'Now a habit — room for a new goal':'Goal is active')},
+evhow(b){evHow[b.dataset.g]=b.dataset.v;b.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b))},
+evsave(b){const g=S.goals.find(x=>x.id===b.dataset.v);if(!g)return;const h=document.getElementById('ev-'+g.id+'-well'),a=document.getElementById('ev-'+g.id+'-adj');if(!evHow[g.id]&&!h.value.trim()&&!a.value.trim()){toast('Add what went well or what to improve');return}(g.evals=g.evals||[]).push({d:dkey(today()),how:evHow[g.id]||'',well:h.value.trim(),adj:a.value.trim()});delete evHow[g.id];if(route()==='goals'){openId=g.id;openEval=g.id}save();render();toast('Evaluation saved')},
+openHabits(){S.goalTab='habit';save();go('goals')},
+openGoal(b){openId=b.dataset.v;S.goalTab='active';save();go('goals')},
+sdel(b){const D=S.day[dkey(today())];if(D&&D.sched){D.sched=D.sched.filter(x=>x.id!==b.dataset.v);save();render()}},
+ics(b){const k=dkey(today());if(b.dataset.kind==='todo'){const t=S.todos.find(x=>x.id===b.dataset.v);if(t)saveIcs('rooted-todo.ics',[icsEvent(t.t,t.due,t.time)])}else{const x=((S.day[k]||{}).sched||[]).find(y=>y.id===b.dataset.v);if(x)saveIcs('rooted-plan.ics',[icsEvent(x.t,k,x.time,x.mins)])}},
+icsday(){const k=dkey(today()),L=((S.day[k]||{}).sched||[]);if(L.length)saveIcs('rooted-day-'+k+'.ics',L.map(x=>icsEvent(x.t,k,x.time,x.mins)))},
+pickstep(b){const k=dkey(today());setPath('day.'+k+'.l'+b.dataset.i,b.dataset.v);save();render()},
+enddate(b){const g=S.goals.find(x=>x.id===b.dataset.g);if(!g)return;const d=today();if(b.dataset.v==='eoy'){d.setMonth(11,31)}else d.setDate(d.getDate()+ +b.dataset.v);g.end=dkey(d);openId=g.id;save();render();toast('Finish by '+fmtD(g.end))},
+grel(b){const g=S.goals.find(x=>x.id===b.dataset.g);if(!g)return;const v=b.dataset.v;if(v===areaRel(g.cat))delete g.rel;else g.rel=v;openId=g.id;openAreas.add(v+':'+g.cat);save();render();toast('Now under '+relById(v).n)},
+delarea(b){const k=b.dataset.v;if(S.goals.some(g=>g.cat===k&&g.status!=='done')){toast('Move or remove its goals first');return}S.custom=(S.custom||[]).filter(c=>c.id!==k);save();render();toast('Goal area deleted')},
+copyReport(){const txt=reportText(),o=$('#reportOut');if(o){o.value=txt;o.hidden=false}try{navigator.clipboard.writeText(txt).then(()=>toast('Copied — paste it in a text to your partner'),()=>{if(o)o.select();toast('Select the text and copy it')})}catch(e){if(o)o.select()}const wk=wkey(today());S.log[wk]=S.log[wk]||{};S.log[wk].report=1;save()},
+ask(b){S.obj={pick:b.dataset.v};if(S.a){delete S.a.c_listen;delete S.a.c_mine}save();step(IX('concern'))},
+obLearn(b){const i=document.getElementById('ngt-'+b.dataset.v);if(i){i.value='Learn how to ';i.focus()}},
+obIdea(b){const i=document.getElementById('ngt-'+b.dataset.v),c=document.getElementById('ngc-'+b.dataset.v);if(i)i.value=b.dataset.t;if(c)c.value=b.dataset.cat;const p=document.getElementById('ngp-'+b.dataset.v);if(p)p.focus()},
+obadd(b){obAdd(b.dataset.v)},
+cset(b){S.commit=S.commit||{};S.commit[b.dataset.k]=b.dataset.v;save();render()},
+commit(){S.done=true;S.committed=dkey(today());save();const tm=S.commit&&S.commit.start==='tomorrow';go(tm?'sessions':'day');toast(tm?'Committed! Your first session is tomorrow.':'Committed! Here’s your first planning session.')},
+icsx(b){saveIcs('rooted-event.ics',[icsEvent(b.dataset.t,b.dataset.d,b.dataset.tm,+b.dataset.m||30,b.dataset.r||'')])},
+newgoal(b){const d=b.dataset||{};S.wiz={step:d.cat?'und':'area',cat:d.cat||'',rel:d.rel||(d.cat?areaRel(d.cat):''),idea:d.idea||'',f:{title:d.t||''}};save();go('newgoal')},
+wset(b){const w=S.wiz;w[b.dataset.k]=b.dataset.v;if(b.dataset.k==='rel'){const c=areasIn(b.dataset.v,false);if(!c.includes(w.cat))w.cat=c.length===1?c[0]:''}save();render()},
+wfset(b){S.wiz.f=S.wiz.f||{};S.wiz.f[b.dataset.k]=b.dataset.v;save();render()},
+wnext(){const w=S.wiz,i=WZ.indexOf(w.step),m=$('#wmsg');if(w.step==='area'&&!w.cat){m.textContent='Choose a vision area and a goal area.';return}if(w.step==='goal'&&!((w.f||{}).title||'').trim()){m.textContent='Write your goal first.';return}w.step=WZ[Math.min(i+1,5)];save();render();scrollTo(0,0)},
+wback(){const w=S.wiz;if(w.step==='concern')w.step='trial';else w.step=WZ[Math.max(WZ.indexOf(w.step)-1,0)];save();render();scrollTo(0,0)},
+wgo(b){S.wiz.step=b.dataset.v;save();render();scrollTo(0,0)},
+wask(b){Object.assign(S.wiz,{pick:b.dataset.v,iso:null,step:'concern'});const f=S.wiz.f||{};delete f.cl;delete f.cu;delete f.ca;save();render();scrollTo(0,0)},
+wcancel(){S.wiz=null;save();go('goals')},
+wtitle(b){S.wiz.f.title=b.dataset.v;S.wiz.f.freq=guess(b.dataset.v);save();render()},
+wlearn(){S.wiz.f.title='Learn how to ';save();render();const i=$('#wz-title');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},
+wend(b){const d=today();if(b.dataset.v==='eoy')d.setMonth(11,31);else d.setDate(d.getDate()+ +b.dataset.v);S.wiz.f.end=dkey(d);save();render()},
+wcommit(){const g=wzMakeGoal('active');S.wiz=null;openId=g.id;S.goalTab='active';save();go('goals');toast('Committed — your goal is set')},
+wsave(){wzMakeGoal('idea');S.wiz=null;S.goalTab='idea';save();go('goals');toast('Saved to future ideas')},
+tclear(){S.todos=S.todos.filter(t=>!t.done);save();render()},
+del(b){S.goals=S.goals.filter(g=>g.id!==b.dataset.v);save();render();toast('Goal removed')},
+tdel(b){S.todos=S.todos.filter(t=>t.id!==b.dataset.v);save();render()},
+tab(b){S.planTab=b.dataset.v;save();render()},
+lgoal(b){const l=LESSONS.find(x=>x.id===b.dataset.v);ACT.newgoal({dataset:{cat:l.cat||'social',t:l.goal}})},
+sessdone(b){const t=b.dataset.v,d=today(),k=SK[t](d);S.sess[t]=S.sess[t]||{};if(S.sess[t][k])delete S.sess[t][k];else{S.sess[t][k]=Date.now();if(t==='day'){S.log[dkey(d)]=S.log[dkey(d)]||{};S.log[dkey(d)]['plan-day']=1}if(t==='week'){S.log[wkey(d)]=S.log[wkey(d)]||{};S.log[wkey(d)]['plan-week']=1}}save();render();toast(S.sess[t][k]?'Marked off — nice work':'Unmarked')},
+openIdeas(){S.goalTab='idea';save();go('goals')},
+weekdone(){const wk=wkey(today());S.log[wk]=S.log[wk]||{};S.log[wk]['plan-week']=!S.log[wk]['plan-week'];save();render()},
+copy(){const txt=JSON.stringify(S),o=$('#backupOut');o.value=txt;o.hidden=false;try{navigator.clipboard.writeText(txt).then(()=>toast('Backup copied'),()=>{o.select();toast('Select the text and copy it')})}catch(e){o.select()}},
+restore(){try{const d=JSON.parse($('#restoreIn').value);if(!d||!d.v)throw 0;S=Object.assign(fresh(),d);migrate();save();render();toast('Restored')}catch(e){toast('That backup didn’t work')}},
+reset(b){if(b.dataset.armed){S=fresh();save();go('home');toast('Erased')}else{b.dataset.armed=1;b.textContent='Tap again to erase everything'}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data-go]');if(!b)return;if(b.dataset.go){e.preventDefault();go(b.dataset.go);return}const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b)}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.k){const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.dataset.num)?+el.value:el.value;setPath(el.dataset.k,v);save();if(el.type==='range'){const o=document.getElementById(el.id+'Out');if(o)o.textContent=v}if(el.dataset.rr)render();if(el.dataset.wz){const sm=document.getElementById('wz-smart');if(sm){const f=S.wiz.f||{};sm.innerHTML=smart({title:f.title,measure:f.measure,plan:f.plan,real:f.real,end:f.end,cat:S.wiz.cat})}}if(/^day\..+\.d[0-2]$/.test(el.dataset.k)&&el.checked){const D=S.day[el.dataset.k.split('.')[1]]||{};if(D.d0&&D.d1&&D.d2)toast('All three done — you loved God, yourself and others today')}if(el.dataset.k==='agree'){const m=$('#msg');if(m)m.textContent=''}return}
+ if(el.dataset.g){const g=S.goals.find(x=>x.id===el.dataset.g);if(!g)return;g[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;save();const id=g.id;
+  const sm=document.getElementById('sm-'+id);if(sm)sm.innerHTML=smart(g);const gp=document.getElementById('gp-'+id);if(gp)gp.innerHTML=planLine(g);const gt=document.getElementById('gt-'+id);if(gt)gt.textContent=g.title;const gm=document.getElementById('gm-'+id);if(gm)gm.textContent=`${freqL(g.freq)}${g.end?' · by '+fmtD(g.end):''}${couple()?' · '+ownL(g.owner).replace(/&amp;/g,'&'):''}`}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('acard')){const key=d.dataset.rel+':'+d.dataset.area;if(d.open){openAreas.add(key);closedAreas.delete(key)}else{openAreas.delete(key);closedAreas.add(key)}}},true);
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.rc){setTimeout(render,0);return}
+ if(el.dataset.movearea){const k=el.dataset.movearea;S.areaRel=S.areaRel||{};if(CATS[k]&&CATS[k].rel===el.value)delete S.areaRel[k];else S.areaRel[k]=el.value;openAreas.add(el.value+':'+k);save();render();toast(C(k).n+' moved to '+relById(el.value).n);return}
+ if(el.dataset.log){const [k,id]=el.dataset.log.split('|');S.log[k]=S.log[k]||{};if(el.checked)S.log[k][id]=1;else delete S.log[k][id];save();if(route()==='week')render()}
+ if(el.dataset.todo){const t=S.todos.find(x=>x.id===el.dataset.todo);if(t){t.done=el.checked;save();render();if(t.done)toast('Done!')}}});
+document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
+ if(f.classList.contains('goalform')){const k=f.dataset.cat,rl=f.dataset.rel,i=f.querySelector('input'),as=e.submitter&&e.submitter.dataset.as||'active';addGoal(k,i.value,as,rl)}
+ if(f.classList.contains('ideaform')){const t=$('#ideaT').value.trim();if(!t)return;addGoal($('#ideaC').value,t,'idea');return}
+ if(f.classList.contains('areaform')){const n=f.querySelector('input').value.trim();if(!n)return;const id='c'+uid();(S.custom=S.custom||[]).push({id,n:n.slice(0,40),rel:f.dataset.rel,ex:[],tips:[],why:'',vph:'What does this look like, and why does it matter to you?',note:''});openAreas.add(f.dataset.rel+':'+id);save();render();toast('Goal area added')}
+ if(f.classList.contains('todoform')){const t=$('#todoT').value.trim();if(!t)return;S.todos.push({id:uid(),t,due:$('#todoD').value,time:$('#todoTm').value,done:false});save();render();toast('To-do added')}
+ if(f.classList.contains('schedform')){const t=$('#schT').value.trim();if(!t)return;const k=dkey(today());S.day[k]=S.day[k]||{};(S.day[k].sched=S.day[k].sched||[]).push({id:uid(),time:$('#schTm').value,t,mins:30});save();render()}});
+
+function boot(d){const l=loadLocal();let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb()}
+const H=self.claude&&self.claude.hot;if(H&&H.snapshot)H.snapshot(()=>S);
+if(H&&H.ready)H.ready(boot);else boot(H&&H.data||{});
+}
+</script>
+</body>
