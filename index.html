@@ -24,7 +24,7 @@ p{margin:0 0 .85em}a{color:inherit}button,input,select,textarea{font:inherit;fon
 :focus-visible{outline:3px solid var(--peach);outline-offset:2px}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.orow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:inherit;cursor:pointer;font:inherit}.orow:first-of-type{border-top:0}.orow .ot{flex:1;display:flex;flex-direction:column;gap:2px}.orow:hover b{color:var(--btn)}.ovh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.orow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;color:inherit;cursor:pointer;font:inherit}.orow:first-of-type{border-top:0}.orow .ot{flex:1;display:flex;flex-direction:column;gap:2px}.orow:hover b{color:var(--btn)}.ov3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin:0 0 14px}.ov3 .area{margin:0}@media (max-width:760px){.ov3{grid-template-columns:minmax(0,1fr)}}.ovh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -608,7 +608,7 @@ function vOverview(){let t=S.goalTab||'active';if(t==='big')t='active';const nH=
 return `<section class="pagehead"><div class="wrap"><h1>Overview</h1><p>${outc()?esc(outc()):'All your goals in one simple place.'}</p>
 <div class="tabs">${[['active','Goals'],['habit','Habits'+(nH?' · '+nH:'')],['idea','Future ideas'+(nI?' · '+nI:'')],['done','Completed'+(nD?' · '+nD:'')]].map(([v,l])=>`<button class="${t===v?'on':''}" data-act="gtab" data-v="${v}">${l}</button>`).join('')}</div></div></section>
 <div class="wrap">${t==='idea'?vIdeasPage():t==='done'?vDonePage():t==='habit'?vHabits():`<div class="card soft" style="margin-top:22px"><label class="ql" for="wlv" style="margin-top:0">My whole-life vision</label><textarea id="wlv" rows="2" data-k="outcome" placeholder="A peaceful home where we feel close to God and to each other.">${esc(S.outcome)}</textarea>${deepWhy(0)?`<p class="small" style="margin:8px 0 0"><b>My why:</b> ${esc(deepWhy(0))}</p>`:''}</div>
-${ovCard(R('god'))}<div class="pair"><p class="pairlab">${PAIRLAB}</p><div class="pairgrid"><div>${ovCard(R('others'))}</div><div>${ovCard(R('self'))}</div></div></div>
+<div class="ov3">${ovCard(R('god'))}${ovCard(R('others'))}${ovCard(R('self'))}</div>
 <div class="area plancard"><span class="who">Foundation</span><p style="margin:0"><b>Daily, weekly, monthly and yearly planning</b> keeps every goal moving. <button class="link" data-go="sessions">Open planning sessions</button></p></div>
 <details class="how"><summary>How goals work</summary>${GOSPEL_HTML}<div class="ladder"><div><b>Vision</b> What it looks like, and why it matters</div><div><b>Goal</b> What exactly, by when (SMART)</div><div><b>Plan</b> How, when and where</div><div><b>Adjust</b> Check in weekly — change it instead of quitting</div></div><p class="small">Each love has its own tab. Open a goal to choose which love it serves, move a whole area, or add your own areas. Keep one to three goals in each. Things you already do go under Habits.</p></details>`}</div>`}
 function vRel(rid){const i=RELS.findIndex(r=>r.id===rid),r=RELS[i],n=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid).length;
