@@ -608,7 +608,7 @@ function ovCard(r){const G=S.goals.filter(g=>g.status==='active'&&effRel(g)===r.
 function vOverview(){let t=S.goalTab||'active';if(t==='big')t='active';const nH=S.goals.filter(g=>g.status==='habit').length,nI=S.goals.filter(g=>g.status==='idea').length,nD=S.goals.filter(g=>g.status==='done').length;const R=id=>RELS.find(r=>r.id===id);
 return `<section class="pagehead"><div class="wrap"><h1>Overview</h1><p>${outc()?esc(outc()):'All your goals in one simple place.'}</p>
 <div class="tabs">${[['active','Goals'],['habit','Habits'+(nH?' · '+nH:'')],['idea','Future ideas'+(nI?' · '+nI:'')],['done','Completed'+(nD?' · '+nD:'')]].map(([v,l])=>`<button class="${t===v?'on':''}" data-act="gtab" data-v="${v}">${l}</button>`).join('')}</div></div></section>
-<div class="wrap">${t==='idea'?vIdeasPage():t==='done'?vDonePage():t==='habit'?vHabits():`<div class="ov3">${ovCard(R('god'))}${ovCard(R('others'))}${ovCard(R('self'))}</div>
+<div class="wrap">${t==='idea'?vIdeasPage():t==='done'?vDonePage():t==='habit'?vHabits():`<div class="ov3">${ovCard(R('god'))}${ovCard(R('others'))}${ovCard(R('self'))}</div><details class="how"><summary>Model</summary>${GOSPEL_HTML}</details>
 `}</div>`}
 function vRel(rid){const i=RELS.findIndex(r=>r.id===rid),r=RELS[i],n=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid).length;
 return `<section class="pagehead" style="background:${r.s}"><div class="wrap"><span class="who" style="display:block;margin-bottom:4px">${relLab(i)}</span><h1>${r.n}</h1><p>${areasIn(rid,false).map(k=>esc(C(k).n)).join(' · ')}</p></div></section>
