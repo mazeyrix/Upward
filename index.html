@@ -207,7 +207,7 @@ table.week{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;font-size:13.5px;color:var(--mut)}
 </style>
 
-<footer><div class="wrap"><p><b>Educational only — not professional advice.</b> You are responsible for your own choices. <button class="link" data-go="prefs">Full disclaimer</button></p><p>In danger or crisis? Call 911, or call or text 988 (US). Domestic violence hotline: 1-800-799-7233.</p></div></footer>
+<footer><div class="wrap"><p><b>Educational only — not professional advice.</b> You are responsible for your own choices. <button class="link" data-go="prefs">Full disclaimer</button></p></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -221,6 +221,7 @@ const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const weekStart=d=>{const x=new Date(d);x.setDate(x.getDate()-x.getDay());x.setHours(0,0,0,0);return x};
 const wkey=d=>'W'+dkey(weekStart(d));
 const mkey=d=>'M'+d.getFullYear()+'-'+pad(d.getMonth()+1);
+const ykey=d=>'Y'+d.getFullYear();
 const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>s?parseD(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
 const fmtT=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
@@ -323,10 +324,10 @@ temporal:{n:'Temporal',rel:'others',vph:'Our money and home are organized, and w
  ex:['Make a monthly budget together','15-minute money check-in each week','Save a $1,000 emergency fund','Pay off one debt','Learn how to buy a home','Work on my business 5 hours each week','15-minute home reset each night'],
  tips:['Give every dollar a job before the month starts.','Hold a short, calm money meeting each week — not in the middle of a disagreement.','Write to-dos down so they stop circling in your head.','Do the hardest task first.'],note:'Talk to a qualified financial, tax or legal professional before big money decisions.'}};
 Object.values(CATS).forEach(c=>{if(c.groups)c.ex=c.groups.flatMap(g=>g[1])});
-const FREQ=[['daily','Every day'],['weekdays','Weekdays'],['sunday','Sundays'],['weekly','Each week'],['monthly','Each month'],['once','One time']];
+const FREQ=[['daily','Every day'],['weekdays','Weekdays'],['sunday','Sundays'],['weekly','Each week'],['monthly','Each month'],['yearly','Each year'],['once','One time']];
 const freqL=f=>(FREQ.find(x=>x[0]===f)||FREQ[2])[1];
 const ownL=o=>o==='both'?'Together':nm(+o);
-const guess=t=>/sunday/i.test(t)?'sunday':/every (day|morning|night)|each (day|morning|night)|a day\b|daily|nightly/i.test(t)?'daily':/month/i.test(t)?'monthly':/save|pay off|learn how|take a class/i.test(t)?'once':'weekly';
+const guess=t=>/sunday/i.test(t)?'sunday':/every (day|morning|night)|each (day|morning|night)|a day\b|daily|nightly/i.test(t)?'daily':/month/i.test(t)?'monthly':/\b(year|yearly|annual|annually)\b/i.test(t)?'yearly':/save|pay off|learn how|take a class/i.test(t)?'once':'weekly';
 const C=k=>CATS[k]||(S.custom||[]).find(x=>x.id===k)||{n:'Other',ex:[],tips:[],why:'',vph:'',note:''};
 const areaRel=k=>(S.areaRel||{})[k]||(CATS[k]?CATS[k].rel:((S.custom||[]).find(x=>x.id===k)||{}).rel)||'others';
 const effRel=g=>g.cat==='plan'?null:(g.rel||areaRel(g.cat));
@@ -461,7 +462,7 @@ ${o.iso==='no'?`<li><h3>An idea that might help</h3><p class="small" style="marg
 <li><h3>How does that sound?</h3><p>With that in mind, how would these goals help you reach “${outText()}”?</p><div class="row"><button class="btn" data-act="gostep" data-v="close">That helps — I’m ready to commit</button><button class="btn ghost" data-act="gostep" data-v="trial">I have another question</button></div>
 <p class="muted">Still not sure? That’s okay. <button class="link" data-act="trial">Try one week of just daily planning</button>.</p></li>`:''}</ol>`}
 
-const RR={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',sunday:'FREQ=WEEKLY;BYDAY=SU',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY'};
+const RR={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',sunday:'FREQ=WEEKLY;BYDAY=SU',weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY',yearly:'FREQ=YEARLY'};
 const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
 const nextDow=(from,dow)=>{const d=parseD(from);d.setDate(d.getDate()+((dow-d.getDay()+7)%7));return dkey(d)};
 function untilOf(g){return g.end?';UNTIL='+ymd(g.end)+'T235959':''}
@@ -680,7 +681,7 @@ return `${!S.done?`<div class="card banner"><div><h3>New here? Start with your w
 ${(()=>{const cards=Q3.map(([id,q,ph],i)=>{const r=RELS[i],opts=A.filter(g=>effRel(g)===r.id),WS=(S.week[wkey(d)]||{}).steps||{},steps=opts.map(g=>WS[g.id]).filter(Boolean);return `<div class="vision" style="--s:${r.s};margin:10px 0;padding:16px"><label class="ql" for="l${i}" style="margin-top:0">${q}</label>
 <div style="display:flex;gap:12px;align-items:center"><input type="checkbox" aria-label="Done" data-k="day.${k}.d${i}" data-rr="1" ${D['d'+i]?'checked':''}><input id="l${i}" list="dl${i}" data-k="day.${k}.l${i}" value="${esc(D['l'+i])}" placeholder="${ph}"></div>
 <datalist id="dl${i}">${steps.concat(opts.map(g=>g.title)).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>${steps.length?`<div class="chips" style="margin:8px 0 0">${steps.map(v=>`<button class="chip" data-act="pickstep" data-i="${i}" data-v="${esc(v)}">This week: ${esc(v)}</button>`).join('')}</div>`:''}${opts.length?'':`<p class="small" style="margin:6px 0 0">No goals in this area yet — <button class="link" data-go="overview">add one</button>.</p>`}</div>`});return cards[0]+`<div class="pair"><p class="pairlab">${PAIRLAB}</p><div class="pairgrid">${cards[1]}${cards[2]}</div></div>`})()}
-${(()=>{const H=habits(),dd=H.filter(g=>dueOn(g,d)),wk=H.filter(g=>g.freq==='weekly'),mo=H.filter(g=>g.freq==='monthly');return H.length?`<h3 style="margin-top:24px">Keep your habits</h3><div class="card">${dd.map(g=>habitRow(g,k)).join('')}${wk.map(g=>habitRow(g,wkey(d))).join('')}${mo.map(g=>habitRow(g,mkey(d))).join('')}${dd.length+wk.length+mo.length?'':'<p class="small" style="margin:0">No habits due today.</p>'}</div>`:`<p class="small" style="margin-top:14px">Already keeping some good habits, like daily prayer or church on Sunday? <button class="link" data-act="openHabits">Add them as habits</button> so you can check them off without crowding your goals.</p>`})()}
+${(()=>{const H=habits(),dd=H.filter(g=>dueOn(g,d)),wk=H.filter(g=>g.freq==='weekly'),mo=H.filter(g=>g.freq==='monthly'),yr=H.filter(g=>g.freq==='yearly');return H.length?`<h3 style="margin-top:24px">Keep your habits</h3><div class="card">${dd.map(g=>habitRow(g,k)).join('')}${wk.map(g=>habitRow(g,wkey(d))).join('')}${mo.map(g=>habitRow(g,mkey(d))).join('')}${yr.map(g=>habitRow(g,ykey(d))).join('')}${dd.length+wk.length+mo.length+yr.length?'':'<p class="small" style="margin:0">No habits due today.</p>'}</div>`:`<p class="small" style="margin-top:14px">Already keeping some good habits, like daily prayer or church on Sunday? <button class="link" data-act="openHabits">Add them as habits</button> so you can check them off without crowding your goals.</p>`})()}
 <h2 style="margin-top:28px">My day</h2><div class="card">${sch.map(b=>`<div class="gl"><b style="min-width:5.5em">${b.time?fmtT(b.time):'Anytime'}</b><span style="flex:1 1 10em">${esc(b.t)}</span>${calMenu(gcal(b.t,k,b.time,b.mins),appleBtn('block',b.id))}<button class="link" data-act="sdel" data-v="${b.id}" aria-label="Remove">Remove</button></div>`).join('')||'<p class="small" style="margin:0 0 8px">Block out your day. Give each of today’s three a time so it actually happens.</p>'}
 <form class="add schedform" style="grid-template-columns:7em minmax(0,1fr) auto;margin-top:10px"><input type="time" id="schTm" aria-label="Time"><input id="schT" placeholder="What" aria-label="What"><button class="btn small">Add</button></form>
 <p class="small" style="margin:8px 0 0">Tip: tap “Add to calendar” and your phone will remind you${(S.alarm==null?10:+S.alarm)>0?' '+(+S.alarm||10)+' minutes before':(+S.alarm===0?' at the time':'')}. <button class="link" data-go="prefs">Change alarms</button></p>${canApple()&&sch.length?`<div class="row" style="margin-bottom:0">${ICS_URL?`<a class="btn small ghost" href="${esc(icsLink(sch.map(x=>({t:x.t,d:k,tm:x.time,m:x.mins}))))}">Add my whole day to Apple Calendar</a>`:`<button class="btn small ghost" data-act="icsday">Add my whole day to Apple Calendar</button>`}</div>`:''}</div>
