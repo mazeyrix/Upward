@@ -258,12 +258,14 @@ async function connectCloud(){if(!STANDALONE||!SB_KEY)return;try{
  if(sbUser)await cloudPull();else if(location.hash.slice(1)==='prefs')render();
 }catch(e){sbMsg='Could not reach your account right now. Your data is still saved on this device.'}}
 async function cloudSnap(data){try{await sb.from('upward_history').insert({user_id:sbUser.id,data});localStorage.setItem('upward-snap',String(Date.now()))}catch(e){}}
-async function cloudPull(){if(!sb||!sbUser)return;try{
+let sbPulling=null;
+function cloudPull(){if(!sb||!sbUser)return Promise.resolve();if(!sbPulling)sbPulling=cloudPull1().finally(()=>{sbPulling=null});return sbPulling}
+async function cloudPull1(){try{
  const {data:row,error}=await sb.from('upward_data').select('data,updated').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;
  if(row&&row.updated>(S.updated||0)){
   if(S.updated)await cloudSnap(S);
   S=Object.assign(fresh(),row.data);migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- }else if(S.updated&&(!row||row.updated<S.updated))await cloudPush(true);
+ }else if(!row||row.updated<(S.updated||0)){if(!S.updated)S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await cloudPush(true)}
  sbSaved=Date.now();sbMsg='';
 }catch(e){sbMsg='Could not load from your account. Your data is still saved on this device.'}render()}
 async function cloudPush(now){if(!sb||!sbUser)return;try{
@@ -791,8 +793,8 @@ return `<section class="pagehead"><div class="wrap"><h1>Settings</h1><p>Your peo
 <div class="wrap" style="padding-top:22px">${cloudCard()}<div class="card"><h3>Who is using Upward</h3><div class="opts">${opt('mode','single','Just me')}${opt('mode','couple','Couple')}</div><div class="two">${people().map(p=>`<div><label class="ql" for="snm${p}">Name ${p+1}</label><input id="snm${p}" data-k="names.${p}" value="${esc(S.names[p])}"></div>`).join('')}</div></div>
 <div class="card"><h3>Accountability partner</h3><p class="small">Optional. Each week, Upward writes a short check-in message for you to send them.</p><div class="two"><div><label class="ql" for="spn">Name</label><input id="spn" data-k="partner.name" value="${esc(S.partner&&S.partner.name)}"></div><div><label class="ql" for="spc">Phone or email</label><input id="spc" data-k="partner.contact" value="${esc(S.partner&&S.partner.contact)}"></div></div></div>
 <div class="card"><h3>Calendar alarms</h3><p class="small">When you add something to Apple Calendar, your phone will remind you. Things without a time remind you at 8 AM that day. Google Calendar uses your Google notification settings.</p><label class="ql" for="alarmSel">Remind me</label><select id="alarmSel" data-k="alarm" data-num="1">${[[-1,'No alarm'],[0,'At the time of the event'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before'],[60,'1 hour before']].map(([v,l])=>`<option value="${v}" ${(S.alarm==null?10:+S.alarm)===v?'selected':''}>${l}</option>`).join('')}</select></div>
-<div class="card"><h3>Back up or move your data</h3><p class="small">Your answers are private to you and saved in this browser. Copy a backup to keep it safe or to move it to another device.</p><div class="row"><button class="btn small" data-act="copy">Copy my backup</button></div><textarea id="backupOut" rows="3" readonly aria-label="Backup text" hidden></textarea>
-<label class="ql" for="restoreIn">Restore from a backup</label><textarea id="restoreIn" rows="3" placeholder="Paste your backup here"></textarea><div class="row"><button class="btn small ghost" data-act="restore">Restore</button><button class="link" data-act="reset" id="resetBtn">Erase everything and start over</button></div></div>
+<div class="card"><h3>Back up or move your data</h3><p class="small">Your answers are private to you and saved in this browser. Copy a backup to keep it safe or to move it to another device.</p><div class="row"><button class="btn small" data-act="dlbackup">Download my backup file</button><button class="btn small ghost" data-act="copy">Copy my backup</button></div><p class="small" style="margin:8px 0 0">Tip: download a backup once a month and keep it in iCloud Drive, Google Drive or email it to yourself. That copy is yours, even if a website ever goes down.</p><textarea id="backupOut" rows="3" readonly aria-label="Backup text" hidden></textarea>
+<label class="ql" for="restoreIn">Restore from a backup</label><textarea id="restoreIn" rows="3" placeholder="Paste your backup here"></textarea><div class="row"><button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="restorefile">Restore from a file</button><button class="link" data-act="reset" id="resetBtn">Erase everything and start over</button></div></div>
 <div class="card"><h3>My setup answers</h3><p class="small">Everything you wrote in the setup questions. Come back whenever you need to remember why you started.</p><details class="tips"><summary>Show my answers</summary>${sec}</details><div class="row"><button class="btn small ghost" data-act="gostep" data-v="approach">Go through the setup questions again</button></div></div>
 <h2 style="margin-top:30px" id="disclaimer">Disclaimer</h2><div class="card"><p><b>Upward is for education and personal growth only.</b> It is not therapy, counseling, marriage or family therapy, medical, mental health, nutrition, fitness, legal, tax or financial advice, and it is not a substitute for advice from a licensed professional who knows your situation.</p>
 <p>The lessons, tips and resources in Upward are shared from personal study and experience. They may not be right for you. Talk to your doctor before changing your diet, exercise or supplements, and to a qualified financial, tax or legal professional before making money decisions.</p>
@@ -809,6 +811,9 @@ function go(v){if(route()===v&&location.hash){render()}else location.hash=v;scro
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 function step(n){S.step=Math.max(0,Math.min(n,STEPS.length-1));save();if(route()!=='start')go('start');else{render();scrollTo(0,0)}}
 const ACT={
+async dlbackup(){const d=new Date(),n='Upward backup '+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json',txt=JSON.stringify(S,null,1);S.lastBackup=Date.now();save();
+ if(DL){try{await DL.save({filename:n,data:txt});toast('Backup saved')}catch(e){toast(e&&e.code==='declined'?'Not saved':'Couldn’t save the file here. Use Copy my backup instead.')}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Backup downloaded')}catch(e){toast('Couldn’t download. Use Copy my backup instead.')}},
 async sbsend(){const e=($('#sbEmail').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Type your email first');return}
  try{const {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname+'#prefs'}});if(error)throw error;sbMsg='Check your email and tap the sign-in link. Open it on this same device.';}catch(x){sbMsg='Could not send the email. Try again in a minute.'}render()},
 async sbout(){try{await sb.auth.signOut()}catch(e){}sbUser=null;render();toast('Signed out. Your data stays saved in your account.')},
@@ -866,6 +871,7 @@ sessdone(b){const t=b.dataset.v,d=today(),k=SK[t](d);S.sess[t]=S.sess[t]||{};if(
 openIdeas(){S.goalTab='idea';save();go('goals')},
 weekdone(){const wk=wkey(today());S.log[wk]=S.log[wk]||{};S.log[wk]['plan-week']=!S.log[wk]['plan-week'];save();render()},
 copy(){const txt=JSON.stringify(S),o=$('#backupOut');o.value=txt;o.hidden=false;try{navigator.clipboard.writeText(txt).then(()=>toast('Backup copied'),()=>{o.select();toast('Select the text and copy it')})}catch(e){o.select()}},
+restorefile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d||!d.v)throw 0;if(!confirm('Replace what is in Upward now with this backup? Your account keeps a copy of what is there now.'))return;if(typeof sbUser!=='undefined'&&sbUser)cloudSnap(S);S=Object.assign(fresh(),d);migrate();save();render();toast('Restored')}catch(e){toast('That file isn’t an Upward backup')}})};i.click()},
 restore(){try{const d=JSON.parse($('#restoreIn').value);if(!d||!d.v)throw 0;S=Object.assign(fresh(),d);migrate();save();render();toast('Restored')}catch(e){toast('That backup didn’t work')}},
 reset(b){if(b.dataset.armed){S=fresh();save();go('home');toast('Erased')}else{b.dataset.armed=1;b.textContent='Tap again to erase everything'}}
 };
