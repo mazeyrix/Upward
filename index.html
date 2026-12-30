@@ -30,6 +30,7 @@ p{margin:0 0 .85em}a{color:inherit}button,input,select,textarea{font:inherit;fon
 .drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}.drow:first-child{border-top:0}.drow .dt{flex:1 1 16em;display:flex;flex-direction:column}.drow .da{display:flex;align-items:center;gap:12px;font-size:14px}.ddate{width:auto;min-height:34px;padding:4px 8px;font-size:13.5px}
 .ovf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:18px 0 0}.ovf select,.ovf input{width:auto;min-height:40px}
 @media (max-width:640px){.doneform{grid-template-columns:1fr 1fr!important}.doneform #dnT{grid-column:1/-1}}
+.hctl{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}.hctl select{width:auto;min-height:38px;padding:6px 30px 6px 10px;font-size:14px}.hctl .link{white-space:nowrap;font-size:14px}
 </style>
 </head>
 <body>
@@ -51,6 +52,12 @@ header{padding-top:env(safe-area-inset-top)}
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
  .toast{bottom:calc(86px + env(safe-area-inset-bottom))!important}
  header .wrap{min-height:52px}
+ header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+ .pagehead .tabs{display:flex!important;gap:5px;overflow:visible}.pagehead .tabs button{flex:1 1 auto!important;padding:7px 6px!important;min-height:38px;font-size:13px!important}
+ .pagehead h1{font-size:30px}.pagehead p{font-size:14.5px}
+ .drow .da{flex-basis:100%;flex-wrap:nowrap;gap:12px}.drow .da .link{white-space:nowrap;font-size:13.5px}input.ddate{width:9.4em!important;flex:none;font-size:13px!important;padding:4px 6px!important}
+ .ovf select,.ovf input{min-height:38px}
+ .card,.area{padding:16px}
 }
 </style>
 <header><div class="wrap">
@@ -597,9 +604,9 @@ ${G.length?`<div class="lay">MY GOALS · TAP ONE TO SEE ITS PLAN</div>${G.map(go
 <div class="more">${c.why?`<details class="why"><summary>Why ${esc(c.n.toLowerCase())} goals matter</summary><p>${c.why}</p></details>`:''}
 ${c.tips&&c.tips.length?`<details class="why"><summary>Tips &amp; resources</summary><ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="small"><b>Shared from personal experience — not professional advice.</b> ${c.note}</p></details>`:''}
 ${home?`<details class="why"><summary>Move or edit this area</summary><label class="ql" for="mv-${k}">Show ${esc(c.n)} under</label><select id="mv-${k}" data-movearea="${k}">${RELS.map(r=>`<option value="${r.id}" ${areaRel(k)===r.id?'selected':''}>${r.n}</option>`).join('')}</select>${CATS[k]?'':`<div class="row"><button class="link" data-act="delarea" data-v="${k}">Delete this goal area</button></div>`}</details>`:''}</div></div></details>`}
-function relHead(r,i){return `<div class="vision" style="--s:${r.s}"><span class="who">${relLab(i)}</span><h2>${r.n}</h2><p class="small" style="margin:0;color:inherit">${areasIn(r.id,false).map(k=>esc(C(k).n)).join(' · ')}</p></div>`}
+function relHead(r,i){return `<div class="vision" style="--s:${r.s};padding:14px 18px"><h2 style="margin:0;font-size:22px">${r.n}</h2></div>`}
 function vHabits(){return `<div class="card soft" style="margin-top:22px"><h3>Habits are things you already do</h3><p style="margin:0">They aren’t goals you still have to reach. Just keep them going: check them off on your Today page and watch your streak. When a goal sticks, tap <b>“It’s a habit now”</b> to move it here and make room for a new goal.</p></div>
-${RELS.map((r,i)=>`${relHead(r,i)}${areasIn(r.id).map(k=>{const H=goalsInR(k,r.id,'habit'),c=C(k);return `<div class="area"><h3>${esc(c.n)}</h3>${H.map(g=>{const st=streak(g);return `<div class="gl"><span style="flex:1 1 12em"><b>${esc(g.title)}</b><br><span class="small">${freqL(g.freq)}${st?` · ${st}-${unit(g)} streak`:''}</span></span><select aria-label="How often" data-g="${g.id}" data-f="freq" style="width:auto">${FREQ.filter(f=>f[0]!=='once').map(f=>`<option value="${f[0]}" ${g.freq===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><button class="link" data-act="gstatus" data-s="active" data-v="${g.id}">Make it a goal again</button><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`}).join('')||'<p class="small">No habits here yet.</p>'}
+${RELS.map((r,i)=>`${relHead(r,i)}${areasIn(r.id).map(k=>{const H=goalsInR(k,r.id,'habit'),c=C(k);return `<div class="area"><h3>${esc(c.n)}</h3>${H.map(g=>{const st=streak(g);return `<div class="gl"><span style="flex:1 1 12em"><b>${esc(g.title)}</b>${st?`<br><span class="small">${st}-${unit(g)} streak</span>`:''}${g.plan?`<br><span class="small">${esc(g.plan)}</span>`:''}</span><span class="hctl"><select aria-label="How often" data-g="${g.id}" data-f="freq">${FREQ.filter(f=>f[0]!=='once').map(f=>`<option value="${f[0]}" ${g.freq===f[0]?'selected':''}>${f[1]}</option>`).join('')}</select><button class="link" data-act="gstatus" data-s="active" data-v="${g.id}">Make it a goal</button><button class="link" data-act="del" data-v="${g.id}">Remove</button></span></div>`}).join('')||'<p class="small">No habits here yet.</p>'}
 <div class="chips">${c.ex.map((e,j)=>`<button class="chip" data-act="addex" data-cat="${k}" data-rel="${r.id}" data-i="${j}">+ ${esc(e)}</button>`).join('')}</div>
 <form class="add goalform" data-cat="${k}" data-rel="${r.id}"><input id="new-${r.id}-${k}" placeholder="A habit I already keep" aria-label="New ${c.n} habit"><button class="btn small" data-as="habit">Add habit</button></form></div>`}).join('')}`).join('')}`}
 function vBig(){const d=today(),k=dkey(d),wk=wkey(d),WS=(S.week[wk]||{}).steps||{},D=S.day[k]||{};
