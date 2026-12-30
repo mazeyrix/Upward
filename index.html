@@ -247,7 +247,7 @@ async function connectDb(){try{const c=self.claude;if(!c||!c.use)return;const db
 }catch(e){}}
 
 // Upward account: saves to Supabase when used as a website (never deletes; keeps history)
-const SB_URL='https://lphixkpghxlbwsxygyej.supabase.co',SB_KEY='';
+const SB_URL='https://lphixkpghxlbwsxygyej.supabase.co',SB_KEY='sb_publishable_ACkht43vk2cAPB44oCHZWA_YwU2847i';
 let sb=null,sbUser=null,sbT=null,sbMsg='',sbSaved=0;
 const SNAP_EVERY=6*3600e3;
 async function connectCloud(){if(!STANDALONE||!SB_KEY)return;try{
