@@ -613,7 +613,7 @@ return `<section class="pagehead"><div class="wrap"><h1>Overview</h1><p>${outc()
 <div class="wrap">${t==='idea'?vIdeasPage():t==='done'?vDonePage():t==='habit'?vHabits():`<div class="ov3">${ovCard(R('god'))}${ovCard(R('others'))}${ovCard(R('self'))}</div><details class="how"><summary>Model</summary>${GOSPEL_HTML}</details>
 `}</div>`}
 function vRel(rid){const i=RELS.findIndex(r=>r.id===rid),r=RELS[i],n=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid).length;
-return `<section class="pagehead" style="background:${r.s}"><div class="wrap"><span class="who" style="display:block;margin-bottom:4px">${relLab(i)}</span><h1>${r.n}</h1><p>${areasIn(rid,false).map(k=>esc(C(k).n)).join(' · ')}</p></div></section>
+return `<section class="pagehead" style="background:${r.s}"><div class="wrap"><h1 style="margin:0">${r.n}</h1></div></section>
 <div class="wrap" style="padding-top:20px">${n>3?`<p class="tip">You have ${n} goals here. One to three is plenty — consider saving some for later, or moving ones you already do to Habits.</p>`:''}${areasIn(rid).map(k=>areaCard(k,rid)).join('')}<details class="newarea"><summary class="link">+ Add a new goal area</summary><form class="add areaform" data-rel="${rid}"><input id="na-${rid}" placeholder="Kids, Business, Music…" aria-label="New goal area name"><button class="btn small">Add area</button></form></details></div>`}
 function vGoals(){let t=S.goalTab||'active';if(t==='big')t='active';const nI=S.goals.filter(g=>g.status==='idea').length,nD=S.goals.filter(g=>g.status==='done').length;
 return `<section class="pagehead"><div class="wrap"><h1>Goals</h1><p>${outc()?esc(outc()):'A few goals in each vision area — they feed each other.'}</p>
