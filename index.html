@@ -236,7 +236,8 @@ let S=fresh();
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)return j}catch(e){}return null}
 let dbRef=null,dbReady=false,pushT;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(dbRef&&dbReady){clearTimeout(pushT);pushT=setTimeout(()=>{dbRef.set({json:JSON.stringify(S),updated:S.updated}).catch(()=>{})},900)}}
+ if(dbRef&&dbReady){clearTimeout(pushT);pushT=setTimeout(()=>{dbRef.set({json:JSON.stringify(S),updated:S.updated}).catch(()=>{})},900)}
+ if(typeof sb!=='undefined'&&sb&&sbUser){clearTimeout(sbT);sbT=setTimeout(()=>cloudPush(),1500)}}
 async function connectDb(){try{const c=self.claude;if(!c||!c.use)return;const db=await c.use('db');if(!db)return;const u=await c.use('user');if(!u)return;const id=await u.id();if(!id)return;
  const ref=db.doc('data/users/'+id+'/main');const snap=await ref.get();const d=snap.exists?snap.data():null;
  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
@@ -244,6 +245,37 @@ async function connectDb(){try{const c=self.claude;if(!c||!c.use)return;const db
  if(d&&d.updated>(S.updated||0)){try{S=Object.assign(fresh(),JSON.parse(d.json));migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}catch(e){}}
  else if(S.updated&&(!d||d.updated<S.updated))ref.set({json:JSON.stringify(S),updated:S.updated}).catch(()=>{});
 }catch(e){}}
+
+// Upward account: saves to Supabase when used as a website (never deletes; keeps history)
+const SB_URL='https://lphixkpghxlbwsxygyej.supabase.co',SB_KEY='';
+let sb=null,sbUser=null,sbT=null,sbMsg='',sbSaved=0;
+const SNAP_EVERY=6*3600e3;
+async function connectCloud(){if(!STANDALONE||!SB_KEY)return;try{
+ const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ sb=m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user||null;const was=sbUser&&sbUser.id;sbUser=u;if((u&&u.id)!==was){if(u)cloudPull();else render()}});
+ const {data}=await sb.auth.getSession();sbUser=data&&data.session?data.session.user:null;
+ if(sbUser)await cloudPull();else if(location.hash.slice(1)==='prefs')render();
+}catch(e){sbMsg='Could not reach your account right now. Your data is still saved on this device.'}}
+async function cloudSnap(data){try{await sb.from('upward_history').insert({user_id:sbUser.id,data});localStorage.setItem('upward-snap',String(Date.now()))}catch(e){}}
+async function cloudPull(){if(!sb||!sbUser)return;try{
+ const {data:row,error}=await sb.from('upward_data').select('data,updated').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;
+ if(row&&row.updated>(S.updated||0)){
+  if(S.updated)await cloudSnap(S);
+  S=Object.assign(fresh(),row.data);migrate();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ }else if(S.updated&&(!row||row.updated<S.updated))await cloudPush(true);
+ sbSaved=Date.now();sbMsg='';
+}catch(e){sbMsg='Could not load from your account. Your data is still saved on this device.'}render()}
+async function cloudPush(now){if(!sb||!sbUser)return;try{
+ const {error}=await sb.from('upward_data').upsert({user_id:sbUser.id,data:S,updated:S.updated||Date.now(),saved_at:new Date().toISOString()});if(error)throw error;
+ sbSaved=Date.now();sbMsg='';
+ const last=+localStorage.getItem('upward-snap')||0;if(now||Date.now()-last>SNAP_EVERY)await cloudSnap(S);
+ const el=document.getElementById('sbState');if(el)el.textContent='Saved to your account just now.';
+}catch(e){sbMsg='Could not save to your account. It will try again on your next change.'}}
+function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
+ const inner=sbUser?`<p class="small">Signed in as <b>${esc(sbUser.email||'')}</b>. Everything you add saves to your account automatically, so you can open Upward on any phone or computer. Upward also keeps a dated copy of your data every few hours and never deletes those copies.</p><p class="small" id="sbState">${sbSaved?'Saved to your account.':'Connecting…'}</p><div class="row"><button class="btn small ghost" data-act="sbout">Sign out</button></div>`
+ :`<p class="small">Sign in with your email to save everything to your account forever and use Upward on all your devices. No password: we email you a sign-in link.</p><label class="ql" for="sbEmail">Email</label><input id="sbEmail" type="email" autocomplete="email" placeholder="you@example.com"><div class="row"><button class="btn small" data-act="sbsend">Email me a sign-in link</button></div>`;
+ return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 const couple=()=>S.mode==='couple';
 const people=()=>couple()?[0,1]:[0];
@@ -756,7 +788,7 @@ ${L.map(lessonCard).join('')}`}).join('')}</div>`}
 function vPrefs(){const sec=STEPS.filter(s=>s.q).map(s=>{const rows=s.q.qs.map(([id,l])=>{const v=people().map(p=>get(id,p)).filter(Boolean);return v.length?`<p class="small" style="margin:10px 0 2px"><b>${l}</b></p>${people().map(p=>get(id,p)?`<p style="margin:0 0 4px">${couple()?`<b>${nm(p)}:</b> `:''}${esc(get(id,p))}</p>`:'').join('')}`:''}).join('');
  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>${s.q.t}</h3><button class="link" data-act="gostep" data-v="${s.id}">Edit</button></div>${rows||'<p class="small">Not answered yet.</p>'}</div>`}).join('');
 return `<section class="pagehead"><div class="wrap"><h1>Settings</h1><p>Your people, reminders, backup and your setup answers.</p></div></section>
-<div class="wrap" style="padding-top:22px"><div class="card"><h3>Who is using Upward</h3><div class="opts">${opt('mode','single','Just me')}${opt('mode','couple','Couple')}</div><div class="two">${people().map(p=>`<div><label class="ql" for="snm${p}">Name ${p+1}</label><input id="snm${p}" data-k="names.${p}" value="${esc(S.names[p])}"></div>`).join('')}</div></div>
+<div class="wrap" style="padding-top:22px">${cloudCard()}<div class="card"><h3>Who is using Upward</h3><div class="opts">${opt('mode','single','Just me')}${opt('mode','couple','Couple')}</div><div class="two">${people().map(p=>`<div><label class="ql" for="snm${p}">Name ${p+1}</label><input id="snm${p}" data-k="names.${p}" value="${esc(S.names[p])}"></div>`).join('')}</div></div>
 <div class="card"><h3>Accountability partner</h3><p class="small">Optional. Each week, Upward writes a short check-in message for you to send them.</p><div class="two"><div><label class="ql" for="spn">Name</label><input id="spn" data-k="partner.name" value="${esc(S.partner&&S.partner.name)}"></div><div><label class="ql" for="spc">Phone or email</label><input id="spc" data-k="partner.contact" value="${esc(S.partner&&S.partner.contact)}"></div></div></div>
 <div class="card"><h3>Calendar alarms</h3><p class="small">When you add something to Apple Calendar, your phone will remind you. Things without a time remind you at 8 AM that day. Google Calendar uses your Google notification settings.</p><label class="ql" for="alarmSel">Remind me</label><select id="alarmSel" data-k="alarm" data-num="1">${[[-1,'No alarm'],[0,'At the time of the event'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before'],[60,'1 hour before']].map(([v,l])=>`<option value="${v}" ${(S.alarm==null?10:+S.alarm)===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="card"><h3>Back up or move your data</h3><p class="small">Your answers are private to you and saved in this browser. Copy a backup to keep it safe or to move it to another device.</p><div class="row"><button class="btn small" data-act="copy">Copy my backup</button></div><textarea id="backupOut" rows="3" readonly aria-label="Backup text" hidden></textarea>
@@ -765,7 +797,7 @@ return `<section class="pagehead"><div class="wrap"><h1>Settings</h1><p>Your peo
 <h2 style="margin-top:30px" id="disclaimer">Disclaimer</h2><div class="card"><p><b>Upward is for education and personal growth only.</b> It is not therapy, counseling, marriage or family therapy, medical, mental health, nutrition, fitness, legal, tax or financial advice, and it is not a substitute for advice from a licensed professional who knows your situation.</p>
 <p>The lessons, tips and resources in Upward are shared from personal study and experience. They may not be right for you. Talk to your doctor before changing your diet, exercise or supplements, and to a qualified financial, tax or legal professional before making money decisions.</p>
 <p>Using Upward, or talking with the person who shared it with you, does not create a counseling, therapeutic, medical or other professional relationship. You are solely responsible for your choices and their results. To the fullest extent allowed by law, the creator of Upward is not liable for any loss, injury or damage arising from your use of it. No result is promised.</p>
-<p><b>Your privacy:</b> your answers are saved on your own device (and, inside Claude, privately to your account). When you tap “Add to Apple Calendar” or “Add to Google Calendar,” that event’s title and time are sent to the calendar service only to create the event. Upward saves nothing.</p>
+<p><b>Your privacy:</b> your answers are saved on your own device (and, inside Claude, privately to your account). If you sign in on the website, they are also saved to your own Upward account, which only you can open. When you tap “Add to Apple Calendar” or “Add to Google Calendar,” that event’s title and time are sent to the calendar service only to create the event. Upward saves nothing.</p>
 <p><b>If you are in crisis:</b> if you or someone else is in danger, call 911 or your local emergency number. In the US, call or text 988 for the Suicide &amp; Crisis Lifeline, or call the National Domestic Violence Hotline at 1-800-799-7233. If there is abuse in your relationship, please seek professional help — some steps in this app, like talking things through together, may not be safe.</p></div></div>`}
 
 /* ---------- Router & events ---------- */
@@ -777,6 +809,9 @@ function go(v){if(route()===v&&location.hash){render()}else location.hash=v;scro
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 function step(n){S.step=Math.max(0,Math.min(n,STEPS.length-1));save();if(route()!=='start')go('start');else{render();scrollTo(0,0)}}
 const ACT={
+async sbsend(){const e=($('#sbEmail').value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Type your email first');return}
+ try{const {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname+'#prefs'}});if(error)throw error;sbMsg='Check your email and tap the sign-in link. Open it on this same device.';}catch(x){sbMsg='Could not send the email. Try again in a minute.'}render()},
+async sbout(){try{await sb.auth.signOut()}catch(e){}sbUser=null;render();toast('Signed out. Your data stays saved in your account.')},
 next(){const sid=STEPS[S.step].id;if(/^g(God|Self|Others)$/.test(sid))obAdd({gGod:'god',gSelf:'self',gOthers:'others'}[sid],true);if(sid==='setup'){if(!S.mode){$('#msg').textContent='Choose “Just me” or “My spouse and me” to continue.';return}if(!S.agree){$('#msg').textContent='Please check the box to show you understand the disclaimer.';return}}step(S.step+1)},
 back(){step(S.step-1)},
 gostep(b){step(IX(b.dataset.v))},
@@ -852,7 +887,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.classList.contains('todoform')){const t=$('#todoT').value.trim();if(!t)return;S.todos.push({id:uid(),t,due:$('#todoD').value,time:$('#todoTm').value,done:false});save();render();toast('To-do added')}
  if(f.classList.contains('schedform')){const t=$('#schT').value.trim();if(!t)return;const k=dkey(today());S.day[k]=S.day[k]||{};(S.day[k].sched=S.day[k].sched||[]).push({id:uid(),time:$('#schTm').value,t,mins:30});save();render()}});
 
-function boot(d){const l=loadLocal();let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb()}
+function boot(d){const l=loadLocal();let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb();connectCloud()}
 const H=self.claude&&self.claude.hot;if(H&&H.snapshot)H.snapshot(()=>S);
 if(H&&H.ready)H.ready(boot);else boot(H&&H.data||{});
 }
