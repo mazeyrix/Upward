@@ -296,7 +296,7 @@ const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function fresh(){return{v:1,updated:0,mode:'',names:['',''],agree:false,halt:{},a:{},outcome:'',step:0,ready:[5,5],obj:{},concerns:[],firstPlan:'',done:false,bigv:{},areav:{},
 goals:[{id:'plan-week',cat:'plan',title:'Weekly planning every Sunday, about 30 minutes',freq:'weekly',owner:'both',measure:'Checked off each week',plan:'Sunday evening after dinner, at the kitchen table, with this app open.',end:'',real:true,status:'active',evals:[]},{id:'plan-day',cat:'plan',title:'Daily planning every morning, about 5 minutes',freq:'daily',owner:'both',measure:'Checked off each day',plan:'Right after morning prayer, before I check my phone.',end:'',real:true,status:'active',evals:[]}],
 alarm:10,partner:{},sess:{day:{},week:{},month:{},year:{}},month:{},year:{},custom:[],areaRel:{},todos:[],log:{},week:{},day:{},lessons:{},planTab:'today',goalTab:'active'}}
-function migrate(){(S.goals||[]).forEach(g=>{if(g.status==='active')oneTimePlan(g)});S.bigv=S.bigv||{};S.areav=S.areav||{};RELS.forEach(r=>{if(!(S.bigv[r.id]||'').trim()){const t=areasIn(r.id,false).map(k=>(S.areav[k]||'').trim()).filter(Boolean);if(t.length)S.bigv[r.id]=t.join(' ')}});S.sess=S.sess||{};['day','week','month','year'].forEach(t=>{S.sess[t]=S.sess[t]||{}});(S.goals||[]).forEach(g=>{if(!g.status)g.status=g.done?'done':'active';if(!g.evals)g.evals=[]})}
+function migrate(){if(S.a){const P=[0,1];P.forEach(p=>{const has=((S.a.tc||{})[p]||'').trim();if(!has){const v=['t1','t2','t3'].map(k=>((S.a[k]||{})[p]||'').trim()).filter(Boolean).join('\n');if(v){S.a.tc=S.a.tc||{};S.a.tc[p]=v}}})}(S.goals||[]).forEach(g=>{if(g.status==='active')oneTimePlan(g)});S.bigv=S.bigv||{};S.areav=S.areav||{};RELS.forEach(r=>{if(!(S.bigv[r.id]||'').trim()){const t=areasIn(r.id,false).map(k=>(S.areav[k]||'').trim()).filter(Boolean);if(t.length)S.bigv[r.id]=t.join(' ')}});S.sess=S.sess||{};['day','week','month','year'].forEach(t=>{S.sess[t]=S.sess[t]||{}});(S.goals||[]).forEach(g=>{if(!g.status)g.status=g.done?'done':'active';if(!g.evals)g.evals=[]})}
 let S=fresh();
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)return j}catch(e){}return null}
 let dbRef=null,dbReady=false,pushT;
@@ -376,7 +376,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231231316';
+const APP_VER='20261231231703';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -534,7 +534,7 @@ function sumHtml(D){if(D&&D.kind&&PSN[D.kind])return psSumHtml(D);const cp=D.mod
 <p class="small" style="margin:2px 0 0">${[g.end?'Finish by '+fmtD(g.end):'',g.time?'Alarm '+fmtT(g.time):'',g.reward?'Reward: '+esc(g.reward):'',pn?'Partner: '+esc(pn):''].filter(Boolean).join(' · ')}</p>${g.plan?`<p class="small" style="margin:2px 0 0;white-space:pre-line"><b>Plan:</b> ${esc(g.plan)}</p>`:''}${g.planReq?`<p class="small" style="margin:2px 0 0"><b>What I asked Claude for:</b> ${esc(g.planReq)}</p>`:''}
 ${L.length?`<details class="suball"><summary>Steps · ${dn} of ${L.length} done</summary><ul class="pend">${L.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<li><span class="sbx sbx-${stOf(x)||'none'} sbx-sm" aria-label="${SSTL[stOf(x)]}">${SSYM[stOf(x)]||''}</span> <span class="small">${esc(subLabel(x))}</span> ${esc(x.t)}</li>`).join('')}</ul></details>`:''}</div>`};
  const cm=D.commit||{},CQ=Object.keys(D.a||{}).filter(k=>/^cq_|^c_listen$|^c_mine$/.test(k));
- const tr=['t1','t2','t3','t4'].map((id,i)=>ans(id,['How will it feel when you’ve reached these goals?','How would this help your life — and your family?','What would that mean to you?','Why not a lower number?'][i])).join('');
+ const tr=((D.a||{}).tc?['tc','t4']:['t1','t2','t3','t4']).map(id=>ans(id,{tc:'How it will feel, how it will help, and what it would mean',t1:'How will it feel when you’ve reached these goals?',t2:'How would this help your life — and your family?',t3:'What would that mean to you?',t4:'Why not a lower number?'}[id])).join('');
  if(D.mini&&UQ[D.mini])return `${love(D.mini)}<section class="ss"><h3>My goals</h3>${(D.goals||[]).length?(D.goals||[]).map(goal).join(''):'<p class="small">No goals added yet.</p>'}</section>${tr?`<section class="ss"><h3>How it would feel</h3>${tr}</section>`:''}${D.committed?`<section class="ss"><h3>My commitment</h3><p class="sqa">Committed on ${fmtD(D.committed)}.</p></section>`:''}`;
  return `${ans('e1','Something good in my life right now')||ans('e2','')?`<section class="ss"><h3>Starting with something good</h3>${ans('e1','What’s something good in your life right now?')}${ans('e2','What’s one thing you appreciate about someone you love?')}</section>`:''}
 ${['god','self','others'].map(love).join('')}
@@ -690,9 +690,7 @@ function stTeachPlan(){const o=outText();return `<h2>The one goal that makes eve
 
 
 function stTrial(){const pp=people();return `<h2>How would this feel?</h2><p class="lead">Just your honest opinion — nothing to decide yet.</p>
-${field('t1','How will it feel when you’ve reached these goals?')}
-${field('t2','How would this help your life — and your family?')}
-${field('t3','What would that mean to you?')}
+${field('tc','How will it feel when you reach these goals? How will it help your life and family — and what would that mean to you?')}
 <label class="ql">How ready are you to start, from 1 to 10?</label>${pp.map(p=>`<div>${pp.length>1?`<span class="who">${nm(p)}</span> `:''}<b><output id="ready${p}Out">${S.ready[p]||5}</output> / 10</b><input type="range" id="ready${p}" aria-label="Readiness ${nm(p)}" min="1" max="10" data-k="ready.${p}" value="${S.ready[p]||5}"></div>`).join('')}
 ${field('t4','Why not a lower number?','What’s already pulling you toward this?')}
 <div class="card soft" style="margin-top:22px"><h3>Have a question or concern?</h3><p class="small">That’s normal — it means you’re taking this seriously. Tap one to talk it through.</p><div class="chips">${CONCERNS.map(x=>`<button class="chip" data-act="ask" data-v="${x.id}">${x.l}</button>`).join('')}</div></div>
@@ -1373,7 +1371,7 @@ sesstab(b){S.sessTab=b.dataset.v;S.goalTab='sess';save();if(route()!=='overview'
 allsess(){S.goalTab='sess';S.sessTab=S.mini||'full';save();go('overview')},
 sessstart(b){const k=b.dataset.v;archiveIfNeeded();S.a=S.a||{};
  if(k==='full'){S.a={};S.ready={};S.concerns=[];S.obj={};S.draft={};S.mini='';S.step=IX('ice')}
- else{SESS_ANS(k).concat(['t1','t2','t3','t4']).forEach(id=>delete S.a[id]);if(S.draft)delete S.draft[k];S.mini=k;S.step=IX('u'+CAPR[k])}
+ else{SESS_ANS(k).concat(['t1','t2','t3','t4','tc']).forEach(id=>delete S.a[id]);if(S.draft)delete S.draft[k];S.mini=k;S.step=IX('u'+CAPR[k])}
  S.sessOn=true;S.sessAt=Date.now();save();go('start');toast(k==='full'?'New session started — your last one is saved':'Let’s start your '+relById(k).n+' session')},
 moregoal(b){setPath('draft.'+b.dataset.v+'.more',true);save();render()},
 lessgoal(b){const d=(S.draft||{})[b.dataset.v];if(d){delete d.more;if(!(d.t||'').trim())delete S.draft[b.dataset.v]}save();render()},
