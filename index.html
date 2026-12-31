@@ -357,7 +357,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231215846';
+const APP_VER='20261231220049';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -837,7 +837,7 @@ function partnerLink(g){const p=partnerOf(g);if(!p.n)return '';const m=partnerMs
 const upBtn=(pre,gid)=>`<label class="btn small ghost upbtn">📎 Upload my plan<input type="file" class="vh" data-planfile="${pre}" ${gid?`data-g="${gid}"`:''} accept=".txt,.md,.csv,.tsv,.json,.pdf,.docx,image/*"></label>`;
 function planTools(pre,gid,req,dk){if(SAMPLE)return `<details class="aiplan"><summary>Want a detailed plan too? Let Claude make it</summary>
 <div class="aibody"><label class="ql" for="${pre}-req" style="margin-top:4px">What do you want in your detailed plan?</label><textarea id="${pre}-req" rows="3" placeholder="e.g. Tell me which verses to read each day. Follow the Come, Follow Me schedule, read every chapter of the New Testament, and keep each day about the same length." ${gid?`data-g="${gid}" data-f="planReq"`:dk?`data-k="${dk}"`:''}>${esc(req||'')}</textarea>
-<div class="row"><button class="btn small" type="button" data-act="aimake" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>✨ Make my plan</button>${upBtn(pre,gid)}<button class="btn small ghost" type="button" data-act="lnktoggle" data-p="${pre}" aria-expanded="false" aria-controls="${pre}-lnkbox">🔗 Paste a link</button></div><p class="small" style="margin:2px 0 0">Already have a plan? Upload a file or paste a link, and Claude turns it into steps.</p>
+<div class="row"><button class="btn small" type="button" data-act="aimake" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>✨ Make my plan</button>${upBtn(pre,gid)}<button class="btn small ghost" type="button" data-act="lnktoggle" data-p="${pre}" aria-expanded="false" aria-controls="${pre}-lnkbox">🔗 Paste a link</button></div>
 <div class="lnkbox" id="${pre}-lnkbox" hidden><textarea id="${pre}-lnk" rows="2" placeholder="Paste a link — Google Sheets, Docs, Drive or any web page — or paste the plan itself"></textarea><div class="row" style="margin:6px 0 0"><button class="btn small" type="button" data-act="ailink" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>Use this</button></div></div>
 <div id="${pre}-st" class="aist" aria-live="polite">${gid?'<p class="small" style="margin:4px 0 0">Claude adds the steps right here as sub-goals with checkboxes. You can change or delete any of them.</p>':pendHtml(pre)}</div></div></details>`;
  return `<details class="aiplan"><summary>Want a detailed plan too? Let Claude make it</summary>
