@@ -327,7 +327,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231170401';
+const APP_VER='20261231171048';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -835,7 +835,7 @@ ${evalBlock('year',yk,'4 · Evaluate the year')}
 <div class="row"><button class="btn" data-act="sessdone" data-v="year">${sessDone('year')?'✓ Yearly planning is marked off':'Mark yearly planning done'}</button></div></div>`}
 
 /* ---------- Learn ---------- */
-const GM_COLS=[['Love God','Spiritual',['Grow faith in Christ','Repentance: make a plan, act on the plan','Make and keep covenants','The Holy Ghost','Endure to the end']],['Love others','Social · Temporal',['','','','','']],['Love self','Physical · Intellectual · Emotional',['','','','','']]];
+const GM_COLS=[['Love God','Spiritual',['Grow faith in Christ','Repentance: make a plan, act on the plan','Make and keep covenants','The Holy Ghost','Endure to the end']],['Love others','Social<br>Temporal',['','','','','']],['Love self','Physical<br>Intellectual<br>Emotional',['','','','','']]];
 const GM_STEPS=['Learn from an expert','Plan (how)','Reach the goal','Receive the reward','Evaluate, pick the next goal, repeat'];
 const GOSPEL_HTML=(()=>{const ar='<div class="gm-ar" aria-hidden="true">↓</div>';let h='<div class="gm" role="img" aria-label="The gospel goal model: a main vision of eternal life leads to three vision areas — love God, love others and love self. Each has a goal, then learn from an expert, plan, reach the goal, receive the reward, and evaluate, pick the next goal and repeat, which loops back to the goal.">';
  h+='<div class="gm-top"><b>Main vision (why)</b><span>Eternal life: become like Christ, return to God</span></div>';
