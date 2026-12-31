@@ -344,7 +344,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231202216';
+const APP_VER='20261231202433';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -666,7 +666,7 @@ Finish by: ${o.end}`:''}
 ${o.req?`${c?'Our':'My'} specific requests for this plan (follow these closely):
 ${o.req}
 
-`:''}Spread the work out evenly so no week is too heavy, and keep it realistic. Keep each step short: just what to do in that step (for example, which verses to read). Don’t repeat times, places or routines in the steps. ${o.inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything about '+(c?'our':'my')+' requests is unclear, ask before making the plan.'}
+`:''}Spread the work out evenly so no week is too heavy, and keep it realistic. ${o.inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything about '+(c?'our':'my')+' requests is unclear, ask before making the plan.'}
 ${o.inApp?'Reply with ONLY the plan, as plain lines in exactly this format (one line per step, no other text):':'At the very end, give the plan as plain lines in exactly this format (one line per step, nothing else on those lines), so I can paste it into my goals app:'}
 YYYY-MM-DD | weekly | what to do that week
 Use "weekly" for a week's step (date = the first day of that week), "daily" for one day, or "monthly" for a month (date = the 1st).`}
@@ -687,7 +687,7 @@ ${D.length?D.map(ln).join('\n'):'(none yet)'}
 Steps NOT done yet — these are the ones to redo:
 ${U.length?U.map(ln).join('\n'):'(none)'}
 
-Make the new plan start from today or later, spread evenly so no week is too heavy. Keep each step short: just what to do in that step. Don’t repeat times, places or routines in the steps. ${inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything is unclear, ask before making it.'}
+Make the new plan start from today or later, spread evenly so no week is too heavy. ${inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything is unclear, ask before making it.'}
 ${inApp?'Reply with ONLY the new not-done steps, as plain lines in exactly this format (no other text):':'At the very end, give ONLY the new not-done steps as plain lines in exactly this format, so I can paste them into my goals app:'}
 YYYY-MM-DD | weekly | what to do that week
 ("weekly" date = first day of that week, "daily" = that day, "monthly" = the 1st).`}
