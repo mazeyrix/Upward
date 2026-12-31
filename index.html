@@ -344,7 +344,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231201849';
+const APP_VER='20261231202216';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -701,6 +701,12 @@ ${U?`<label class="ql" for="${pre}-req" style="margin-top:4px"><b>1.</b> What sh
 <label class="ql" for="${pre}-paste" style="margin-top:10px"><b>3.</b> Paste Claude's new plan here</label><textarea id="${pre}-paste" rows="3" placeholder="2027-03-07 | weekly | Read Luke 14–18"></textarea>
 <div class="row"><button class="btn small" type="button" data-act="aireplace" data-g="${g.id}">Replace my unfinished steps</button></div><p class="small" style="margin:4px 0 0">Steps you've checked off, and their notes, stay the same.</p>`:'<p class="small" style="margin:4px 0 0">Every step is done — nothing left to change.</p>'}
 ${g.subsUndo?`<p class="small" style="margin:10px 0 0">Changed your plan ${new Date(g.subsUndo.at).toLocaleDateString()}. <button class="link" type="button" data-act="aiundo" data-g="${g.id}">Undo that change</button></p>`:''}</div></details>`}
+function alarmBox(g){const rr=RR[g.freq],t0=dkey(today()),d0=g.freq==='once'?(g.end||t0):g.freq==='sunday'?nextDow(t0,0):t0,al=S.alarm==null?10:+S.alarm;
+ return `<details class="aiplan alarmbox" ${g.time?'open':''}><summary>⏰ Alarm (optional)</summary><div class="aibody">
+<div class="two"><div><label class="ql" for="ga-${g.id}" style="margin-top:4px">What time?</label><input type="time" id="ga-${g.id}" data-g="${g.id}" data-f="time" data-rc="1" value="${esc(g.time||'')}"></div>
+<div><label class="ql" for="gal-${g.id}" style="margin-top:4px">Remind me</label><select id="gal-${g.id}" data-k="alarm" data-num="1" data-rc="1" data-open="${g.id}">${[[-1,'No alarm'],[0,'At that time'],[5,'5 minutes before'],[10,'10 minutes before'],[15,'15 minutes before'],[30,'30 minutes before'],[60,'1 hour before']].map(([v,l])=>`<option value="${v}" ${al===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+<p class="small" style="margin:8px 0 6px">Repeats ${esc(freqL(g.freq).toLowerCase())}${g.end?' until '+fmtD(g.end):''} — change it with “How often” above.</p>
+${g.time?calBoth(g.title,d0,g.time,30,rr?rr+untilOf(g):'')+`<p class="small" style="margin:8px 0 0">Add it to your phone’s calendar once, and your phone will notify you${al<0?'':al===0?' at '+fmtT(g.time):' '+al+' minutes before'}${g.freq!=='once'?' every time':''}. If you change the time later, add it again and delete the old one in your calendar.</p>`:'<p class="small" style="margin:0">Pick a time, then add it to your calendar. Your phone will notify you.</p>'}</div></details>`}
 function rewardFields(pre,v,attr){const gp=S.partner&&S.partner.name;return `<details class="aiplan rwbox" ${v.reward||v.pname?'open':''}><summary>Reward &amp; accountability partner (optional)</summary><div class="aibody">
 <label class="ql" for="${pre}-reward" style="margin-top:4px">My reward when I finish</label><input id="${pre}-reward" ${attr('reward')} value="${esc(v.reward||'')}" placeholder="Dinner out at our favorite place">
 <div class="two"><div><label class="ql" for="${pre}-pname">Accountability partner</label><input id="${pre}-pname" ${attr('pname')} value="${esc(v.pname||'')}" placeholder="${esc(gp||'A friend, sibling or my spouse')}"></div><div><label class="ql" for="${pre}-pcontact">Their phone or email</label><input id="${pre}-pcontact" ${attr('pcontact')} value="${esc(v.pcontact||'')}" placeholder="Optional"></div></div></div></details>`}
@@ -740,7 +746,7 @@ ${couple()?`<div><label class="ql">Whose goal</label>${ownSel(g)}</div>`:''}</di
 ${g.cat==='social'?`<label class="ql" for="g-${g.id}-who">Who is it for?</label><input id="g-${g.id}-who" data-g="${g.id}" data-f="who" value="${esc(g.who)}" placeholder="My spouse, my kids, a friend, my calling">`:''}
 <label class="ql" for="g-${g.id}-plan">Plan — how will you make it happen? When, where, and what first?</label><textarea id="g-${g.id}-plan" data-g="${g.id}" data-f="plan" rows="2" placeholder="Every night at 9:45 after the kids are in bed, with a phone reminder.">${esc(g.plan)}</textarea><label class="ql" for="g-${g.id}-measure">How will you measure it?</label><input id="g-${g.id}-measure" data-g="${g.id}" data-f="measure" value="${esc(g.measure)}" placeholder="5 of 7 days checked off">
 <label class="check"><input type="checkbox" data-g="${g.id}" data-f="real" ${g.real?'checked':''}> <span>This is realistic for me right now</span></label>
-${g.cat==='plan'?'':rewardFields('g-'+g.id,g,k=>`data-g="${g.id}" data-f="${k}"`)+partnerLink(g)}
+${g.cat==='plan'?'':alarmBox(g)+rewardFields('g-'+g.id,g,k=>`data-g="${g.id}" data-f="${k}"`)+partnerLink(g)}
 ${g.cat==='plan'?'':subSection(g)}${evalForm(g)}
 <div class="row"><button class="btn small" data-act="gstatus" data-s="done" data-v="${g.id}">✓ Complete goal</button>${g.cat==='plan'?'':`<button class="btn small ghost" data-act="gstatus" data-s="habit" data-v="${g.id}">It’s a habit now</button><button class="btn small ghost" data-act="gstatus" data-s="idea" data-v="${g.id}">Move to ideas for later</button><button class="link" data-act="del" data-v="${g.id}">Remove</button>`}</div></div></details>`}
 const goalsIn=(k,st='active')=>S.goals.filter(g=>g.cat===k&&g.status===st);
@@ -1119,7 +1125,7 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.doneon){const g=S.goals.find(x=>x.id===el.dataset.doneon);if(g){g.doneOn=el.value;save();render();toast(el.value?'Date saved':'Date cleared')}return}
  if(el.dataset.ovf){S.ovf=S.ovf||{};S.ovf[el.dataset.ovf]=el.dataset.ovf==='y'?+el.value:el.value;save();render();return}
  if(el.dataset.sub){const [gid,sid,f]=el.dataset.sub.split('|'),g=S.goals.find(x=>x.id===gid),x=g&&(g.subs||[]).find(y=>y.id===sid);if(!x)return;if(f==='done'){x.done=el.checked;openId=gid;save();render();if(x.done)toast('Sub-goal done!')}else{x[f]=el.value;save()}return}
- if(el.dataset.rc){setTimeout(render,0);return}
+ if(el.dataset.rc){const og=el.dataset.g||el.dataset.open;if(og)openId=og;setTimeout(render,0);return}
  if(el.dataset.movearea){const k=el.dataset.movearea;S.areaRel=S.areaRel||{};if(CATS[k]&&CATS[k].rel===el.value)delete S.areaRel[k];else S.areaRel[k]=el.value;openAreas.add(el.value+':'+k);save();render();toast(C(k).n+' moved to '+relById(el.value).n);return}
  if(el.dataset.log){const [k,id]=el.dataset.log.split('|');S.log[k]=S.log[k]||{};if(el.checked)S.log[k][id]=1;else delete S.log[k][id];save();if(route()==='week')render()}
  if(el.dataset.todo){const t=S.todos.find(x=>x.id===el.dataset.todo);if(t){t.done=el.checked;save();render();if(t.done)toast('Done!')}}});
