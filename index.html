@@ -53,6 +53,7 @@ body[data-view=login] header,body[data-view=login] nav,body[data-view=login] foo
 .gvis .ql{margin-top:0}.gvis textarea{background:var(--card)}
 .upbtn{position:relative;cursor:pointer}.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}.upbtn:focus-within{outline:2px solid var(--btn);outline-offset:2px}
 .lnkbox{margin:8px 0 0}.lnkbox>summary{cursor:pointer;font-size:14.5px;padding:6px 0;color:var(--ink)}.lnkbox textarea{margin-top:4px}
+@media (max-width:640px){.aibody .row:has(.upbtn){flex-direction:row!important;flex-wrap:wrap}.aibody .row:has(.upbtn)>[data-act=aimake]{flex-basis:100%;width:auto;align-self:flex-start}.aibody .row:has(.upbtn)>.upbtn,.aibody .row:has(.upbtn)>[data-act=lnktoggle]{flex:1 1 0;width:auto;min-width:0;white-space:nowrap;justify-content:center;text-align:center;padding-left:8px;padding-right:8px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -356,7 +357,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231215305';
+const APP_VER='20261231215846';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -836,8 +837,8 @@ function partnerLink(g){const p=partnerOf(g);if(!p.n)return '';const m=partnerMs
 const upBtn=(pre,gid)=>`<label class="btn small ghost upbtn">📎 Upload my plan<input type="file" class="vh" data-planfile="${pre}" ${gid?`data-g="${gid}"`:''} accept=".txt,.md,.csv,.tsv,.json,.pdf,.docx,image/*"></label>`;
 function planTools(pre,gid,req,dk){if(SAMPLE)return `<details class="aiplan"><summary>Want a detailed plan too? Let Claude make it</summary>
 <div class="aibody"><label class="ql" for="${pre}-req" style="margin-top:4px">What do you want in your detailed plan?</label><textarea id="${pre}-req" rows="3" placeholder="e.g. Tell me which verses to read each day. Follow the Come, Follow Me schedule, read every chapter of the New Testament, and keep each day about the same length." ${gid?`data-g="${gid}" data-f="planReq"`:dk?`data-k="${dk}"`:''}>${esc(req||'')}</textarea>
-<div class="row"><button class="btn small" type="button" data-act="aimake" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>✨ Make my plan</button>${upBtn(pre,gid)}</div><p class="small" style="margin:2px 0 0">Already have a plan? Upload a file, or paste a link below, and Claude turns it into steps.</p>
-<details class="lnkbox"><summary>🔗 Paste a link</summary><textarea id="${pre}-lnk" rows="2" placeholder="Paste a link — Google Sheets, Docs, Drive or any web page — or paste the plan itself"></textarea><div class="row" style="margin:6px 0 0"><button class="btn small ghost" type="button" data-act="ailink" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>Use this</button></div></details>
+<div class="row"><button class="btn small" type="button" data-act="aimake" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>✨ Make my plan</button>${upBtn(pre,gid)}<button class="btn small ghost" type="button" data-act="lnktoggle" data-p="${pre}" aria-expanded="false" aria-controls="${pre}-lnkbox">🔗 Paste a link</button></div><p class="small" style="margin:2px 0 0">Already have a plan? Upload a file or paste a link, and Claude turns it into steps.</p>
+<div class="lnkbox" id="${pre}-lnkbox" hidden><textarea id="${pre}-lnk" rows="2" placeholder="Paste a link — Google Sheets, Docs, Drive or any web page — or paste the plan itself"></textarea><div class="row" style="margin:6px 0 0"><button class="btn small" type="button" data-act="ailink" data-p="${pre}" ${gid?`data-g="${gid}"`:''}>Use this</button></div></div>
 <div id="${pre}-st" class="aist" aria-live="polite">${gid?'<p class="small" style="margin:4px 0 0">Claude adds the steps right here as sub-goals with checkboxes. You can change or delete any of them.</p>':pendHtml(pre)}</div></div></details>`;
  return `<details class="aiplan"><summary>Want a detailed plan too? Let Claude make it</summary>
 <div class="aibody"><label class="ql" for="${pre}-req" style="margin-top:4px"><b>1.</b> What do you want in your plan?</label><textarea id="${pre}-req" rows="3" placeholder="e.g. Tell me which verses to read each day. Follow the Come, Follow Me schedule, read every chapter of the New Testament, and keep each day about the same length." ${gid?`data-g="${gid}" data-f="planReq"`:dk?`data-k="${dk}"`:''}>${esc(req||'')}</textarea>
@@ -1218,6 +1219,7 @@ ailink(b){const pre=b.dataset.p,g=b.dataset.g&&S.goals.find(x=>x.id===b.dataset.
  readLink(v).then(got=>{const o=aiInfo({dataset:{p:pre,g:b.dataset.g}});if(g){const q=document.getElementById(pre+'-req');if(q)g.planReq=q.value.trim()}const n=((got.text||'').match(/\n/g)||[]).length;
   return aiRun(pre,aiFilePrompt(o,got.name,got.text||''),!got.text,Math.max(6,Math.min(200,n/2|0)||12)).then(r=>{if(r&&!r.subs.length&&!got.text){say('<p class="small" style="margin:6px 0 0">Claude couldn’t open that page. Copy the plan from the page and paste it here instead.</p>');return}aiDeliver(pre,g,r);if(inp&&r&&r.subs.length)inp.value=''})})
  .catch(e=>say(`<p class="small" style="margin:6px 0 0;color:var(--warn,#a44)">${esc(e&&e.msg||'Couldn’t open that link. Copy the plan and paste it here instead.')}</p>`))},
+lnktoggle(b){const x=document.getElementById(b.dataset.p+'-lnkbox');if(!x)return;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));if(!x.hidden){const t=document.getElementById(b.dataset.p+'-lnk');if(t)t.focus()}},
 aiclear(b){delete PEND[b.dataset.p];if(/^ngai-/.test(b.dataset.p)){const d=(S.draft||{})[b.dataset.p.slice(5)];if(d){delete d.pend;save()}}const e=document.getElementById(b.dataset.p+'-st');if(e)e.innerHTML=pendHtml(b.dataset.p)},
 pcopy(b){const g=S.goals.find(x=>x.id===b.dataset.g);if(!g)return;const t=partnerMsg(g);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied — paste it in a text to '+(partnerOf(g).n||'your partner')),()=>toast(t))},
 safeback(b){const L=safeList();if(!L.length)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to go back — your current data is saved as a copy first';return}const c=L[0];safeCopy('before going back');try{S=Object.assign(fresh(),JSON.parse(c.json));migrate();save();render();toast('Your data is back to how it was before the last update')}catch(e){toast('That copy could not be read')}},
