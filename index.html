@@ -32,6 +32,7 @@ p{margin:0 0 .85em}a{color:inherit}button,input,select,textarea{font:inherit;fon
 @media (max-width:640px){.doneform{grid-template-columns:1fr 1fr!important}.doneform #dnT{grid-column:1/-1}}
 .hctl{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}.hctl select{width:auto;min-height:38px;padding:6px 30px 6px 10px;font-size:14px}.hctl .link{white-space:nowrap;font-size:14px}
 .icard .chip{min-height:36px;padding:6px 13px;font-size:14px}.icard .chip.on{background:var(--btn)!important;color:var(--btnink)!important;border-color:var(--btn)!important;border-style:solid!important}.tlist{margin-top:10px;border-top:1px solid var(--line)}.tidea{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;font:inherit;color:inherit;cursor:pointer}.tidea:hover span:first-child{color:var(--btn)}
+.segs{display:grid;gap:6px}.seg span{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg.past span{color:var(--btn)}.seg.on span{color:var(--ink);font-weight:700}.seg b{display:block;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.seg b i{display:block;height:100%;background:var(--btn);border-radius:9px}@media (max-width:700px){.seg span{display:none}.segs{gap:4px}}.vidx{margin-top:10px;padding:10px 12px;background:var(--soft);border-radius:12px}
 body[data-view=login] header,body[data-view=login] nav,body[data-view=login] footer{display:none}.lgn{max-width:420px;padding-top:9vh;padding-bottom:40px;text-align:center}.lgn .card{text-align:left;margin:22px 0}.lgn .card h2{margin-top:0}.loginform .btn{width:100%;margin-top:16px}
 </style>
 </head>
@@ -247,7 +248,7 @@ const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function fresh(){return{v:1,updated:0,mode:'',names:['',''],agree:false,halt:{},a:{},outcome:'',step:0,ready:[5,5],obj:{},concerns:[],firstPlan:'',done:false,bigv:{},areav:{},
 goals:[{id:'plan-week',cat:'plan',title:'Weekly planning every Sunday, about 30 minutes',freq:'weekly',owner:'both',measure:'Checked off each week',plan:'Sunday evening after dinner, at the kitchen table, with this app open.',end:'',real:true,status:'active',evals:[]},{id:'plan-day',cat:'plan',title:'Daily planning every morning, about 5 minutes',freq:'daily',owner:'both',measure:'Checked off each day',plan:'Right after morning prayer, before I check my phone.',end:'',real:true,status:'active',evals:[]}],
 alarm:10,partner:{},sess:{day:{},week:{},month:{},year:{}},month:{},year:{},custom:[],areaRel:{},todos:[],log:{},week:{},day:{},lessons:{},planTab:'today',goalTab:'active'}}
-function migrate(){S.sess=S.sess||{};['day','week','month','year'].forEach(t=>{S.sess[t]=S.sess[t]||{}});(S.goals||[]).forEach(g=>{if(!g.status)g.status=g.done?'done':'active';if(!g.evals)g.evals=[]})}
+function migrate(){S.bigv=S.bigv||{};S.areav=S.areav||{};RELS.forEach(r=>{if(!(S.bigv[r.id]||'').trim()){const t=areasIn(r.id,false).map(k=>(S.areav[k]||'').trim()).filter(Boolean);if(t.length)S.bigv[r.id]=t.join(' ')}});S.sess=S.sess||{};['day','week','month','year'].forEach(t=>{S.sess[t]=S.sess[t]||{}});(S.goals||[]).forEach(g=>{if(!g.status)g.status=g.done?'done':'active';if(!g.evals)g.evals=[]})}
 let S=fresh();
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v)return j}catch(e){}return null}
 let dbRef=null,dbReady=false,pushT;
@@ -327,7 +328,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231171048';
+const APP_VER='20261231193325';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -428,6 +429,10 @@ ${any?`<p class="tip">That’s okay. Grab a snack, take a walk, or come back tom
 
 function qStep(q){return `<h2>${q.t}</h2><p class="lead">${q.i}</p>${q.qs.map(([id,l])=>field(id,l)).join('')}${q.tip?`<p class="tip">${q.tip}</p>`:''}`}
 
+const VPH={god:'I feel close to Heavenly Father and Jesus Christ. I pray and study because I want to, and I keep my covenants with joy.',self:'I feel healthy, peaceful and always growing. I take care of my body, mind and heart so I can serve the people I love.',others:'Our home is full of love and laughter. I’m kind and present with my spouse, family and friends, and our money and home are in order.'};
+const lv=rid=>((S.bigv||{})[rid]||'').trim();
+function visIdeas(rid){return `<div class="vidx"><p class="small" style="margin:0 0 6px">Ideas to think about:</p>${areasIn(rid,false).map(k=>`<p class="small" style="margin:0 0 4px"><b>${esc(C(k).n)}:</b> ${(TOPICS[k]||[]).map(t=>esc(t[0])).join(' · ')||esc((C(k).ex||[]).slice(0,4).join(' · '))}</p>`).join('')}</div>`}
+function loveVisionBox(rid,id){const r=relById(rid);return `<label class="ql" for="${id}">My vision for ${r.n.toLowerCase()}</label><textarea id="${id}" rows="3" data-k="bigv.${rid}" placeholder="${esc(VPH[rid]||'')}">${esc(lv(rid))}</textarea>`}
 function stAckR(rid){const r=relById(rid),Q=UQ[rid].qs,c=couple();
  const sum=p=>Q.filter(([id])=>get(id,p)).map(([id])=>`<p style="margin:0 0 8px">${esc(get(id,p))}</p>`).join('')||'<p class="small" style="margin:0">Nothing written yet — you can go back and add more.</p>';
  return `<div class="areahead" style="--s:${r.s}"><span class="who">Acknowledge</span><h2>${r.n}</h2></div>
@@ -435,11 +440,11 @@ function stAckR(rid){const r=relById(rid),Q=UQ[rid].qs,c=couple();
 <div class="card soft"><p style="margin:0"><b>That makes sense.</b> ${ACKMSG[rid]}</p></div>
 ${field('ack_'+rid,'Did we get that right? Anything to add?','Anything we missed…')}
 ${c?`<div class="tip"><b>Acknowledge each other.</b> Take turns: “So what I’m hearing is… is that right?” Then, “I can understand why you feel that way.”</div>`:''}
-<h3 style="margin-top:26px">Where do you want to go?</h3><p class="muted" style="margin-bottom:0">Picture each area going well. What does it look like — and why does it matter to you?${c?' Write it together.':''} This is your vision.</p>
-${areasIn(rid,false).map(k=>`<label class="ql" for="ov-${k}">${esc(C(k).n)} vision</label><textarea id="ov-${k}" rows="2" data-k="areav.${k}" placeholder="${esc(C(k).vph)}">${esc(S.areav[k])}</textarea>`).join('')}`}
+<h3 style="margin-top:26px">Where do you want to go?</h3><p class="muted" style="margin-bottom:0">Picture ${r.n.toLowerCase()} going really well. What does it look like — and why does it matter to you?${c?' Write it together.':''} This is your vision.</p>
+${loveVisionBox(rid,'ov-'+rid)}${visIdeas(rid)}`}
 
-function stSame(){const c=couple(),V=Object.keys(CATS).concat((S.custom||[]).map(x=>x.id)).filter(k=>S.areav[k]);return `<h2>${c?'You want the same thing':'Your vision, all together'}</h2><p class="lead">${c?'Look at what you wrote together. You’re on the same team — the problem is the opponent, not each other.':'Here’s what you said you want.'}</p>
-<div class="card">${V.map(k=>`<p style="margin:0 0 10px"><span class="who">${esc(C(k).n)}</span><br>${esc(S.areav[k])}</p>`).join('')||'<p class="small" style="margin:0">No visions written yet — you can go back and add them.</p>'}</div>
+function stSame(){const c=couple(),V=RELS.filter(r=>lv(r.id));return `<h2>${c?'You want the same thing':'Your vision, all together'}</h2><p class="lead">${c?'Look at what you wrote together. You’re on the same team — the problem is the opponent, not each other.':'Here’s what you said you want.'}</p>
+<div class="card">${V.map(r=>`<p style="margin:0 0 10px"><span class="who">${r.n}</span><br>${esc(lv(r.id))}</p>`).join('')||'<p class="small" style="margin:0">No visions written yet — you can go back and add them.</p>'}</div>
 <label class="ql" for="outcome">Now put it in one sentence — your whole-life vision${c?', together':''}</label>
 <textarea id="outcome" data-k="outcome" rows="2" placeholder="${c?'A peaceful home where we feel close to God and to each other.':'A peaceful life where I feel close to God and to the people I love.'}">${esc(S.outcome)}</textarea>`}
 
@@ -452,7 +457,8 @@ function stGIntro(){return `<h2>You know where you are and where you want to go.
 function stGoalR(rid){const r=relById(rid),cats=areasIn(rid,false),G=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid),c=couple();
  return `<div class="areahead" style="--s:${r.s}"><span class="who">Goal &amp; plan</span><h2>${r.n}</h2><p style="margin:0">${r.why}</p></div>
 ${G.length?`<h3>Your goals</h3>${G.map(g=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><b style="flex:1 1 12em">${esc(g.title)}</b>${catTag(g)}</div><p class="small" style="margin:4px 0 0">${g.end?'By '+fmtD(g.end)+' · ':''}${g.plan?'Plan: '+esc(g.plan):'No plan yet'}</p><button class="link" data-act="del" data-v="${g.id}">Remove</button></div>`).join('')}`:''}
-<div class="card"><h3>${G.length?'Add another goal (optional)':'Make a goal'}</h3><p class="small">One to three goals in each vision area is plenty.</p>
+<div class="card soft" style="margin-bottom:14px"><span class="who">My vision for ${r.n.toLowerCase()}</span>${lv(rid)?`<p class="say" style="margin:4px 0 0">${esc(lv(rid))}</p>`:`<p class="small" style="margin:4px 0 0">Not written yet. <button class="link" data-act="gostep" data-v="a${rid==='god'?'God':rid==='self'?'Self':'Others'}">Go back and write it</button></p>`}</div>
+<div class="card"><h3>${G.length?'Add another goal (optional)':'Make a goal'}</h3><p class="small">One to three goals for ${r.n.toLowerCase()} is plenty.</p>
 <label class="ql" for="ngt-${rid}" style="margin-top:8px">Goal — what exactly will ${c?'we':'I'} do?</label><input id="ngt-${rid}" placeholder="${rid==='god'?'Pray together every night':rid==='self'?'Walk 30 minutes, 4 days a week':'Date night every Friday'}">
 <p class="small" style="margin:10px 0 2px">Or tap an idea:</p><div class="chips"><button class="chip on" data-act="obLearn" data-v="${rid}">Not sure how? Learn how first</button>${cats.flatMap(k=>C(k).ex.slice(0,4).map(e=>`<button class="chip" data-act="obIdea" data-v="${rid}" data-cat="${k}" data-t="${esc(e)}">${esc(e)}</button>`)).join('')}</div>
 <div class="two"><div><label class="ql" for="ngc-${rid}">Goal area</label><select id="ngc-${rid}">${cats.map(k=>`<option value="${k}">${esc(C(k).n)}</option>`).join('')}</select></div><div><label class="ql" for="nge-${rid}">Finish by</label><input type="date" id="nge-${rid}"></div></div>
@@ -529,7 +535,7 @@ return `<h2>Commit: make it happen</h2><p class="lead">A goal becomes real when 
 <p class="muted" style="margin:14px 0 0">Not ready for all of it? <button class="link" data-act="trial">Try one week of just daily planning</button>. Still have a question? <button class="link" data-act="gostep" data-v="trial">Go back to your questions</button>.</p></div>`}
 
 function vStart(){const i=Math.min(S.step,STEPS.length-1),s=STEPS[i];const body=s.q?qStep(s.q):s.r();
-return `<div class="jbar"><div class="wrap"><div class="stepn">Step ${i+1} of ${STEPS.length} · ${PH[s.ph]}</div><div class="phases">${PH.map((p,k)=>`<span class="${k<s.ph?'past':k===s.ph?'on':''}">${p}</span>`).join('')}</div><div class="prog"><i style="width:${Math.round(i/(STEPS.length-1)*100)}%"></i></div></div></div>
+return `<div class="jbar"><div class="wrap"><div class="stepn">Step ${i+1} of ${STEPS.length} · ${PH[s.ph]}</div>${(()=>{const inPh=STEPS.map((x,j)=>j).filter(j=>STEPS[j].ph===s.ph),pos=inPh.indexOf(i),frac=inPh.length?(pos+1)/inPh.length:1;return `<div class="segs" style="grid-template-columns:repeat(${PH.length},minmax(0,1fr))">${PH.map((p,k)=>`<div class="seg ${k<s.ph?'past':k===s.ph?'on':''}"><span>${p}</span><b><i style="width:${k<s.ph?100:k===s.ph?Math.round(frac*100):0}%"></i></b></div>`).join('')}</div>`})()}</div></div>
 <div class="wrap step">${body}<div class="foot">${i>0?`<button class="btn ghost" data-act="back">Back</button>`:'<span></span>'}${s.nonext?'':`<button class="btn" data-act="next">Continue</button>`}</div><p class="small" id="msg" role="status"></p></div>`}
 
 /* ---------- New goal: the circle for every goal ---------- */
@@ -581,7 +587,7 @@ function vNewGoal(){const w=S.wiz;if(!w)return `<section class="pagehead"><div c
 function wzMakeGoal(status){const w=S.wiz,f=w.f||{},cat=w.cat,rid=w.rel||areaRel(cat);let g=w.idea&&S.goals.find(x=>x.id===w.idea);
  const data={cat,title:(f.title||'').trim(),freq:f.freq||guess(f.title||''),measure:f.measure||'',plan:f.plan||'',end:f.end||'',time:f.time||'',real:!!f.real,status,disc:{s:f.s||'',p:f.p||'',i:f.i||'',vision:f.vision||'',feel:f.feel||'',help:f.help||'',ready:f.ready||''}};
  if(g)Object.assign(g,data);else{g=Object.assign({id:uid(),owner:couple()?'both':'0',who:'',evals:[]},data);S.goals.push(g)}
- if(rid!==areaRel(cat))g.rel=rid;else delete g.rel;if(f.vision&&!S.areav[cat])S.areav[cat]=f.vision;return g}
+ if(rid!==areaRel(cat))g.rel=rid;else delete g.rel;if(f.vision&&!lv(rid))(S.bigv=S.bigv||{})[rid]=f.vision;return g}
 
 /* ---------- Home ---------- */
 function vHome(){return `<section class="hero"><div class="wrap"><div><h1>Love God. Love yourself. Love others.</h1><p>A calm, simple plan for a better life — and a better marriage. Answer a few honest questions, find your why, then build a plan you can keep.</p>
@@ -597,7 +603,7 @@ function vHome(){return `<section class="hero"><div class="wrap"><div><h1>Love G
 function smart(g){const L=[['S',(g.title||'').trim().split(/\s+/).length>=4,'Specific'],['M',!!(g.measure||'').trim(),'Measurable'],['A',!!(g.plan||'').trim(),'Action plan'],['R',!!g.real,'Realistic'],['T',!!g.end||g.cat==='plan','Time-bound']];
  return L.map(([l,y,n])=>`<span class="${y?'y':''}" title="${n}${y?' ✓':''}">${l}</span>`).join('')}
 function ownSel(g){return `<select data-g="${g.id}" data-f="owner" aria-label="Whose goal"><option value="both" ${g.owner==='both'?'selected':''}>Together</option><option value="0" ${String(g.owner)==='0'?'selected':''}>${nm(0)}</option><option value="1" ${String(g.owner)==='1'?'selected':''}>${nm(1)}</option></select>`}
-function pathOf(g){if(g.cat==='plan')return 'Foundation → '+esc(g.title);const r=relOfG(g);return `${r.n} → ${esc(C(g.cat).n)}${S.areav[g.cat]?': '+esc(S.areav[g.cat]):''}`}
+function pathOf(g){if(g.cat==='plan')return 'Foundation → '+esc(g.title);const r=relOfG(g);return `${r.n} → ${esc(C(g.cat).n)}${lv(r.id)?' · Vision: '+esc(lv(r.id)):''}`}
 const planLine=g=>{const ws=((S.week[wkey(today())]||{}).steps||{})[g.id];return (g.plan?'<b>Plan:</b> '+esc(g.plan):'<em>No plan yet — tap to add one</em>')+(ws?' · <b>This week:</b> '+esc(ws):'')};
 let openId='',openEval='';const evHow={};
 const HOW=['Going great','Okay','Hard'];
@@ -649,10 +655,10 @@ ${RELS.map((r,i)=>`${relHead(r,i)}${areasIn(r.id).map(k=>{const H=goalsInR(k,r.i
 function vBig(){const d=today(),k=dkey(d),wk=wkey(d),WS=(S.week[wk]||{}).steps||{},D=S.day[k]||{};
 return `<div class="card soft" style="margin-top:22px"><p style="margin:0">How it all connects. <b>Life</b> is your vision. <b>This year</b> is a few goals with finish dates. <b>This week</b> is one step per goal, chosen in weekly planning. <b>Today</b> is your three. You only ever plan one level at a time.</p></div>
 <div class="card"><span class="who">Life · whole-life vision</span><p class="say" style="margin:0">${esc(outc())||'Not written yet — answer the Start questions.'}</p></div>
-${RELS.map((r,i)=>{const cats=areasIn(r.id).filter(c=>(S.areav[c]&&areaRel(c)===r.id)||goalsInR(c,r.id).length);return `<div class="vision" style="--s:${r.s}"><span class="who">${relLab(i)}</span><h2>${r.n}</h2>
-${D['l'+i]?`<p style="margin:0"><b>Today:</b> ${esc(D['l'+i])}${D['d'+i]?' ✓':''}</p>`:'<p class="small" style="margin:0;color:inherit">Today: not picked yet</p>'}</div>
+${RELS.map((r,i)=>{const cats=areasIn(r.id).filter(c=>goalsInR(c,r.id).length);return `<div class="vision" style="--s:${r.s}"><span class="who">${relLab(i)}</span><h2>${r.n}</h2>
+${lv(r.id)?`<p style="margin:0 0 6px"><b>Vision:</b> ${esc(lv(r.id))}</p>`:''}${D['l'+i]?`<p style="margin:0"><b>Today:</b> ${esc(D['l'+i])}${D['d'+i]?' ✓':''}</p>`:'<p class="small" style="margin:0;color:inherit">Today: not picked yet</p>'}</div>
 ${cats.map(c=>`<div class="area"><div class="ladder" style="margin:0">
-<div><b>Life</b> ${esc(C(c).n)}: ${esc(S.areav[c])||'<span class="small">no area vision yet</span>'}</div>
+<div><b>${esc(C(c).n)}</b></div>
 ${goalsInR(c,r.id).map(g=>`<div style="margin-inline-start:16px"><b>${g.end?'By '+fmtD(g.end):'Goal'}</b> ${esc(g.title)}</div><div style="margin-inline-start:32px"><b>This week</b> ${esc(WS[g.id])||'<span class="small">no step set — add one in weekly planning</span>'}</div>`).join('')||'<div class="small">No active goals here.</div>'}
 </div></div>`).join('')||'<p class="small">Nothing set in this vision area yet.</p>'}`}).join('')}`}
 function areaOptions(sel){return RELS.map(r=>`<optgroup label="${r.n}">${areasIn(r.id,false).map(k=>`<option value="${k}" ${sel===k?'selected':''}>${esc(C(k).n)}</option>`).join('')}</optgroup>`).join('')}
@@ -683,10 +689,10 @@ function ideaCard(k,rid){const c=C(k),tp=TOPICS[k]||(c.ex&&c.ex.length?[['Ideas'
 return `<div class="area icard"><div class="ovh"><h3 style="margin:0">${esc(c.n)}</h3><button class="link small" data-act="newgoal" data-cat="${k}" data-rel="${rid}">+ ${esc(c.n)} goal</button></div>
 <div class="chips" style="margin:10px 0 0">${tp.map(t=>`<button class="chip ${ot===t[0]?'on':''}" data-act="topic" data-k="${rid}:${k}" data-v="${esc(t[0])}" aria-pressed="${ot===t[0]}">${esc(t[0])}</button>`).join('')}</div>
 ${cur?`<div class="tlist">${cur[1].map(e=>`<button class="tidea" data-act="newgoal" data-cat="${k}" data-rel="${rid}" data-t="${esc(e)}"><span>${esc(e)}</span><span aria-hidden="true">›</span></button>`).join('')}<p class="small" style="margin:6px 0 0">Tap an idea to start a goal from it — you can change the words.</p></div>`:''}
-<details class="why" style="margin-top:10px"><summary>About ${esc(c.n.toLowerCase())}</summary>${c.why?`<p>${c.why}</p>`:''}<label class="lay" for="av-${k}">MY VISION FOR ${esc(c.n.toUpperCase())}</label><textarea id="av-${k}" data-k="areav.${k}" rows="2" placeholder="${esc(c.vph||'')}">${esc(S.areav[k]||'')}</textarea>${c.tips&&c.tips.length?`<p class="lay" style="margin-top:12px">TIPS</p><ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="small"><b>Shared from personal experience — not professional advice.</b> ${c.note||''}</p>`:''}${home?`<label class="ql" for="mv-${k}">Show ${esc(c.n)} under</label><select id="mv-${k}" data-movearea="${k}">${RELS.map(r=>`<option value="${r.id}" ${areaRel(k)===r.id?'selected':''}>${r.n}</option>`).join('')}</select>${CATS[k]?'':`<div class="row"><button class="link" data-act="delarea" data-v="${k}">Delete this area</button></div>`}`:''}</details></div>`}
+<details class="why" style="margin-top:10px"><summary>About ${esc(c.n.toLowerCase())}</summary>${c.why?`<p>${c.why}</p>`:''}${c.tips&&c.tips.length?`<p class="lay" style="margin-top:12px">TIPS</p><ul>${c.tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="small"><b>Shared from personal experience — not professional advice.</b> ${c.note||''}</p>`:''}${home?`<label class="ql" for="mv-${k}">Show ${esc(c.n)} under</label><select id="mv-${k}" data-movearea="${k}">${RELS.map(r=>`<option value="${r.id}" ${areaRel(k)===r.id?'selected':''}>${r.n}</option>`).join('')}</select>${CATS[k]?'':`<div class="row"><button class="link" data-act="delarea" data-v="${k}">Delete this area</button></div>`}`:''}</details></div>`}
 function vRel(rid){const i=RELS.findIndex(r=>r.id===rid),r=RELS[i],G=S.goals.filter(g=>g.status==='active'&&effRel(g)===rid&&g.cat!=='plan');
 return `<section class="pagehead" style="background:${r.s}"><div class="wrap"><h1 style="margin:0">${r.n}</h1></div></section>
-<div class="wrap" style="padding-top:20px"><div class="ovh" style="margin-bottom:10px"><h2 style="margin:0;font-size:22px">My goals</h2><button class="btn small" data-act="newgoal" data-rel="${rid}">+ New goal</button></div>
+<div class="wrap" style="padding-top:20px"><div class="card soft">${loveVisionBox(rid,'lvv-'+rid)}</div><div class="ovh" style="margin:22px 0 10px"><h2 style="margin:0;font-size:22px">My goals</h2><button class="btn small" data-act="newgoal" data-rel="${rid}">+ New goal</button></div>
 ${G.length>3?`<p class="tip">You have ${G.length} goals here. One to three is plenty — consider saving some for later, or moving ones you already do to Habits.</p>`:''}
 ${G.length?`<div class="area" style="padding-top:8px">${G.map(goalCard).join('')}</div>`:`<div class="card soft"><p style="margin:0">No goals yet. Tap <b>+ New goal</b>, or pick an idea below.</p></div>`}
 <h2 style="margin:26px 0 4px;font-size:22px">Ideas</h2><p class="small" style="margin:0 0 12px">Not sure what to work on? Tap a topic to see goal ideas.</p>
@@ -829,7 +835,7 @@ function vYear(){const d=today(),y=d.getFullYear(),yk='Y'+y,Y=(S.year||{})[yk]||
 <div class="card"><h3>1 · Celebrate the year</h3><p>${doneY.length?`You finished <b>${doneY.length}</b> goal${doneY.length>1?'s':''} this year${doneY.length<=12?': '+doneY.map(g=>esc(g.title)).join(' · '):''}.`:'Every bit of progress counts — even the goals you adjusted.'}</p>
 </div>
 <div class="card"><h3>2 · Revisit your vision</h3><label class="ql" for="yv">My whole-life vision</label><textarea id="yv" rows="2" data-k="outcome">${esc(S.outcome)}</textarea>
-${RELS.map(r=>`<div class="vision" style="--s:${r.s};margin:16px 0 8px;padding:12px 16px"><h3 style="margin:0">${r.n}</h3></div>${areasIn(r.id,false).map(k=>`<label class="ql" for="yav-${k}">${esc(C(k).n)} vision</label><textarea id="yav-${k}" rows="2" data-k="areav.${k}" placeholder="${esc(C(k).vph)}">${esc(S.areav[k])}</textarea>`).join('')}`).join('')}</div>
+${RELS.map(r=>`<div class="vision" style="--s:${r.s};margin:16px 0 8px;padding:12px 16px"><h3 style="margin:0">${r.n}</h3></div>${loveVisionBox(r.id,'yav-'+r.id)}`).join('')}</div>
 <div class="card"><h3>3 · Choose this year’s goals</h3><p>Pick one to three goals in each vision area, each with a finish date and a plan. Goals that stuck can become habits.</p><div class="row"><button class="btn small" data-go="overview">Open my goals</button><button class="btn small ghost" data-act="openHabits">Habits</button></div>${I.length?`<p class="small" style="margin:10px 0 4px">Or start one of your future ideas:</p>${I.map(g=>`<div class="gl"><span style="flex:1 1 12em">${esc(g.title)} ${catTag(g)}</span><button class="btn small" data-act="newgoal" data-idea="${g.id}" data-cat="${g.cat}" data-t="${esc(g.title)}">Start</button></div>`).join('')}`:''}</div>
 ${evalBlock('year',yk,'4 · Evaluate the year')}
 <div class="row"><button class="btn" data-act="sessdone" data-v="year">${sessDone('year')?'✓ Yearly planning is marked off':'Mark yearly planning done'}</button></div></div>`}
