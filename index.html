@@ -343,7 +343,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231200406';
+const APP_VER='20261231200745';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -442,11 +442,11 @@ ${any?`<p class="tip">That’s okay. Grab a snack, take a walk, or come back tom
 <div class="warn" style="margin-top:22px"><h3>Please read: educational only</h3><p>Upward is a tool for personal growth. It is <b>not</b> therapy, counseling, medical, mental health, legal or financial advice, and it doesn’t replace a licensed professional. The ideas come from personal study and experience — take what helps and leave the rest.</p><p>If you are in danger, being hurt, or thinking about harming yourself or someone else, stop here and get help now: call 911 or your local emergency number, call or text 988 (US), or call the National Domestic Violence Hotline at 1-800-799-7233.</p>
 <label class="check"><input type="checkbox" id="agree" data-k="agree" ${S.agree?'checked':''}> <span>I understand that Upward is educational only, that I’m responsible for my own choices, and I agree to the <button class="link" data-go="prefs">full disclaimer</button>.</span></label></div>`}
 
-function qStep(q){return `<h2>${q.t}</h2><p class="lead">${q.i}</p>${q.qs.map(([id,l])=>field(id,l)).join('')}${q.tip?`<p class="tip">${q.tip}</p>`:''}${q.joy?`<h3 style="margin-top:26px">And what brings you joy?</h3><p class="small" style="margin:0 0 4px">Goals don’t only ease what hurts — they can bring more of what you love, too.</p>${field(q.joy[0],q.joy[1])}`:''}`}
+function qStep(q){const rid=Object.keys(UQ).find(k=>UQ[k]===q);return `<h2>${q.t}</h2><p class="lead">${q.i}</p>${rid?visIdeas(rid):''}${q.qs.map(([id,l])=>field(id,l)).join('')}${q.tip?`<p class="tip">${q.tip}</p>`:''}${q.joy?`<h3 style="margin-top:26px">And what brings you joy?</h3><p class="small" style="margin:0 0 4px">Goals don’t only ease what hurts — they can bring more of what you love, too.</p>${field(q.joy[0],q.joy[1])}`:''}`}
 
 const VPH={god:'I feel close to Heavenly Father and Jesus Christ. I pray and study because I want to, and I keep my covenants with joy.',self:'I feel healthy, peaceful and always growing. I take care of my body, mind and heart so I can serve the people I love.',others:'Our home is full of love and laughter. I’m kind and present with my spouse, family and friends, and our money and home are in order.'};
 const lv=rid=>((S.bigv||{})[rid]||'').trim();
-function visIdeas(rid){return `<div class="vidx"><p class="small" style="margin:0 0 6px">Ideas to think about:</p>${areasIn(rid,false).map(k=>`<p class="small" style="margin:0 0 4px"><b>${esc(C(k).n)}:</b> ${(TOPICS[k]||[]).map(t=>esc(t[0])).join(' · ')||esc((C(k).ex||[]).slice(0,4).join(' · '))}</p>`).join('')}</div>`}
+function visIdeas(rid){return `<div class="vidx"><p class="small" style="margin:0 0 6px">Ideas to think about — areas you might want to grow in:</p>${areasIn(rid,false).map(k=>`<p class="small" style="margin:0 0 4px"><b>${esc(C(k).n)}:</b> ${(TOPICS[k]||[]).map(t=>esc(t[0])).join(' · ')||esc((C(k).ex||[]).slice(0,4).join(' · '))}</p>`).join('')}</div>`}
 function loveVisionBox(rid,id){const r=relById(rid);return `<label class="ql" for="${id}">My vision for ${r.n.toLowerCase()}</label><textarea id="${id}" rows="3" data-k="bigv.${rid}" placeholder="${esc(VPH[rid]||'')}">${esc(lv(rid))}</textarea>`}
 function stAckR(rid){const r=relById(rid),Q=UQ[rid].qs,J=UQ[rid].joy,c=couple();
  const hard=p=>Q.filter(([id])=>get(id,p)).map(([id])=>`<p style="margin:0 0 8px">${esc(get(id,p))}</p>`).join('');
@@ -458,7 +458,7 @@ function stAckR(rid){const r=relById(rid),Q=UQ[rid].qs,J=UQ[rid].joy,c=couple();
 ${field('ack_'+rid,'Did we get that right? Anything to add?','Anything we missed…')}
 ${c?`<div class="tip"><b>Acknowledge each other.</b> Take turns: “So what I’m hearing is… is that right?” Then, “I can understand why you feel that way.”</div>`:''}
 <h3 style="margin-top:26px">Where do you want to go?</h3><p class="muted" style="margin-bottom:0">Picture ${r.n.toLowerCase()} going really well. What does it look like — and why does it matter to you?${c?' Write it together.':''} This is your vision.</p>
-${loveVisionBox(rid,'ov-'+rid)}${visIdeas(rid)}`}
+${loveVisionBox(rid,'ov-'+rid)}`}
 
 function stSame(){const c=couple(),V=RELS.filter(r=>lv(r.id));return `<h2>${c?'You want the same thing':'Your vision, all together'}</h2><p class="lead">${c?'Look at what you wrote together. You’re on the same team — the problem is the opponent, not each other.':'Here’s what you said you want.'}</p>
 <div class="card">${V.map(r=>`<p style="margin:0 0 10px"><span class="who">${r.n}</span><br>${esc(lv(r.id))}</p>`).join('')||'<p class="small" style="margin:0">No visions written yet — you can go back and add them.</p>'}</div>
