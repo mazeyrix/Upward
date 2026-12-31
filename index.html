@@ -37,6 +37,9 @@ body[data-view=login] header,body[data-view=login] nav,body[data-view=login] foo
 .ideadd,.aiplan{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;padding:0 12px}.ideadd>summary,.aiplan>summary{cursor:pointer;padding:10px 0;font-size:15px;color:var(--ink)}.ideadd[open],.aiplan[open]{padding-bottom:12px}.aibody .row{gap:12px;align-items:center;flex-wrap:wrap}.suball>summary{cursor:pointer;padding:6px 0;font-size:14.5px}
 .aist .pend{margin:6px 0 0;padding-left:18px}.aist .pend li{margin:2px 0;font-size:14.5px}.aiwait{animation:aip 1.6s ease-in-out infinite}@keyframes aip{50%{opacity:.5}}
 .aibar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 0}.aibar>div{height:100%;border-radius:99px;background:var(--btn);transition:width .4s ease}
+.jtop{display:flex;align-items:center;gap:14px;margin-bottom:8px}.jtop .stepn{margin-bottom:0}.jback{font-size:15px;font-weight:600;text-decoration:none;padding:4px 0;min-height:32px;white-space:nowrap}.jtop:empty{display:none}
+.segbtn{all:unset;display:block;cursor:pointer;border-radius:8px}.segbtn:hover span{color:var(--ink);text-decoration:underline}.segbtn:focus-visible{outline:2px solid var(--btn);outline-offset:3px}
+.step .foot{position:sticky;bottom:0;z-index:3;margin:28px -18px 0;padding:14px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
 </style>
 </head>
 <body>
@@ -340,7 +343,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231200234';
+const APP_VER='20261231200406';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -552,7 +555,7 @@ return `<h2>Commit: make it happen</h2><p class="lead">A goal becomes real when 
 <p class="muted" style="margin:14px 0 0">Not ready for all of it? <button class="link" data-act="trial">Try one week of just daily planning</button>. Still have a question? <button class="link" data-act="gostep" data-v="trial">Go back to your questions</button>.</p></div>`}
 
 function vStart(){const i=Math.min(S.step,STEPS.length-1),s=STEPS[i];const body=s.q?qStep(s.q):s.r();
-return `<div class="jbar"><div class="wrap"><div class="stepn">Step ${i+1} of ${STEPS.length} · ${PH[s.ph]}</div>${(()=>{const inPh=STEPS.map((x,j)=>j).filter(j=>STEPS[j].ph===s.ph),pos=inPh.indexOf(i),frac=inPh.length?(pos+1)/inPh.length:1;return `<div class="segs" style="grid-template-columns:repeat(${PH.length},minmax(0,1fr))">${PH.map((p,k)=>`<div class="seg ${k<s.ph?'past':k===s.ph?'on':''}"><span>${p}</span><b><i style="width:${k<s.ph?100:k===s.ph?Math.round(frac*100):0}%"></i></b></div>`).join('')}</div>`})()}</div></div>
+return `<div class="jbar"><div class="wrap"><div class="jtop">${i>0?`<button class="link jback" data-act="back" aria-label="Back to the previous step">‹ Back</button>`:''}<div class="stepn">Step ${i+1} of ${STEPS.length} · ${PH[s.ph]}</div></div>${(()=>{const inPh=STEPS.map((x,j)=>j).filter(j=>STEPS[j].ph===s.ph),pos=inPh.indexOf(i),frac=inPh.length?(pos+1)/inPh.length:1;return `<div class="segs" style="grid-template-columns:repeat(${PH.length},minmax(0,1fr))">${PH.map((p,k)=>{const first=STEPS.find(x=>x.ph===k),cls=`seg ${k<s.ph?'past':k===s.ph?'on':''}`,inner=`<span>${p}</span><b><i style="width:${k<s.ph?100:k===s.ph?Math.round(frac*100):0}%"></i></b>`;return k<s.ph&&first?`<button class="${cls} segbtn" data-act="gostep" data-v="${first.id}" title="Go back to ${p}" aria-label="Go back to ${p}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('')}</div>`})()}</div></div>
 <div class="wrap step">${body}<div class="foot">${i>0?`<button class="btn ghost" data-act="back">Back</button>`:'<span></span>'}${s.nonext?'':`<button class="btn" data-act="next">Continue</button>`}</div><p class="small" id="msg" role="status"></p></div>`}
 
 /* ---------- New goal: the circle for every goal ---------- */
