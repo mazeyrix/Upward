@@ -370,7 +370,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231221321';
+const APP_VER='20261231222331';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -564,7 +564,7 @@ ${alarmBox(g,true)}${rewardFields('g-'+g.id,g,k=>`data-g="${g.id}" data-f="${k}"
 <p class="small" style="margin:10px 0 0">Change anything else, or ask Claude to change the steps, on the <button class="link" data-go="${effRel(g)}">${esc(relOfG(g).n)}</button> tab. <button class="link" data-act="gstatus" data-s="idea" data-v="${g.id}">Save it for later instead</button></p></div></details>`}
 function obAdd(rid,quiet){const t=document.getElementById('ngt-'+rid);if(!t||!t.value.trim()){if(!quiet)toast('Write your goal first');return false}
  const cv=document.getElementById('ngc-'+rid).value,cat=cv||areasIn(rid,false)[0],title=t.value.trim();if(S.goals.some(g=>g.title===title&&g.status==='active'))return true;
- const g={id:uid(),cat,title,freq:guess(title),owner:couple()?'both':'0',measure:'',plan:document.getElementById('ngp-'+rid).value.trim(),end:document.getElementById('nge-'+rid).value,real:true,who:'',status:'active',evals:[]};if(!cv)g.noArea=true;g.fromSess=S.sessAt||0;const D=(S.draft||{})[rid]||{};{const e=document.getElementById('ngv-'+rid),v=(e?e.value:D.gv||'').trim();if(v)g.disc={vision:v}}['rw:reward','pn:pname','pc:pcontact'].forEach(x=>{const[a,b]=x.split(':'),e=document.getElementById('ng-'+rid+'-'+b),v=(e?e.value:D[a]||'').trim();if(v)g[b]=v});if(areaRel(cat)!==rid)g.rel=rid;const rq=document.getElementById('ngai-'+rid+'-req');if(rq&&rq.value.trim())g.planReq=rq.value.trim();const tp=takePlan('ngai-'+rid,g);oneTimePlan(g);S.goals.push(g);if(S.draft)delete S.draft[rid];save();if(!quiet){render();toast(tp.n?`Goal added with ${tp.n} sub-goals`:'Goal added')}return true}
+ const g={id:uid(),cat,title,freq:guess(title),owner:couple()?'both':'0',measure:'',plan:document.getElementById('ngp-'+rid).value.trim(),end:document.getElementById('nge-'+rid).value,real:true,who:'',status:'active',evals:[]};if(!cv)g.noArea=true;g.fromSess=S.sessAt||0;const D=(S.draft||{})[rid]||{};{const e=document.getElementById('ngv-'+rid),v=(e?e.value:D.gv||'').trim();if(v)g.disc={vision:v}}['rw:reward','pn:pname','pc:pcontact'].forEach(x=>{const[a,b]=x.split(':'),e=document.getElementById('ng-'+rid+'-'+b),v=(e?e.value:D[a]||'').trim();if(v)g[b]=v});if(areaRel(cat)!==rid)g.rel=rid;const rq=document.getElementById('ngai-'+rid+'-req');if(rq&&rq.value.trim())g.planReq=rq.value.trim();if(D.src)g.planSrc=D.src;const tp=takePlan('ngai-'+rid,g);oneTimePlan(g);S.goals.push(g);if(S.draft)delete S.draft[rid];save();if(!quiet){render();toast(tp.n?`Goal added with ${tp.n} sub-goals`:'Goal added')}return true}
 
 function stTeachPlan(){const o=outText();return `<h2>The one goal that makes every other goal work</h2><p class="lead">Planning sessions — daily, weekly, monthly and yearly. Without a set time to look at your goals, even good goals fade. With one, you always know what’s next — and life stops feeling like chaos.</p>
 <div class="two"><div class="card"><h3>Weekly planning · about 30 min</h3><p>Once a week (Sunday works well): look back at last week, set or adjust goals in all three vision areas, put them on the calendar, and plan date night and love languages.</p></div><div class="card"><h3>Daily planning · about 5 min</h3><p>Each morning, answer three questions: How will I love God today? How will I love myself? How will I love others? Then plan your day and check your to-do list. Each night, check in on how it went.</p></div></div>
@@ -740,7 +740,8 @@ async function planFile(el){const pre=el.dataset.planfile,g=el.dataset.g&&S.goal
  if(!SAMPLE){const x=parsePlan(got.text||'');if(!x.subs.length){say('<p class="small" style="margin:6px 0 0">No dated lines found in that file. Open Upward inside Claude and Claude can turn any plan file into steps.</p>');return}aiDeliver(pre,g,{subs:x.subs,src:''});return}
  const o=aiInfo({dataset:{p:pre,g:el.dataset.g}});if(g){const q=document.getElementById(pre+'-req');if(q)g.planReq=q.value.trim()}
  if(!got.image&&!(got.text||'').trim()){say('<p class="small" style="margin:6px 0 0">That file looks empty. If it’s a scan, try a photo of it instead.</p>');return}
- const est=Math.max(6,((got.text||'').match(/\n/g)||[]).length/2|0);aiRun(pre,aiFilePrompt(o,f.name,got.text||''),false,Math.min(est,200),got.image?{images:[got.image]}:null).then(r=>aiDeliver(pre,g,r))}
+ keepSrc(pre,g,got.text);const est=Math.max(6,((got.text||'').match(/\n/g)||[]).length/2|0);aiRun(pre,aiFilePrompt(o,f.name,got.text||''),false,Math.min(est,200),got.image?{images:[got.image]}:null).then(r=>aiDeliver(pre,g,r))}
+function keepSrc(pre,g,t){t=(t||'').trim().slice(0,30000);if(!t)return;if(g)g.planSrc=t;else if(/^ngai-/.test(pre))setPath('draft.'+pre.slice(5)+'.src',t);save()}
 function aiDeliver(pre,g,r){if(!r)return;if(!r.subs.length){const e=document.getElementById(pre+'-st');if(e)e.innerHTML='<p class="small">Claude didn\'t send any steps. Try again, or add a little more to your request.</p>';return}
  if(g){const have=new Set((g.subs||[]).map(x=>x.kind+x.date+x.t)),add=r.subs.filter(x=>!have.has(x.kind+x.date+x.t));(g.subs=g.subs||[]).push(...add);openId=g.id;save();render();toast(`Added ${add.length} sub-goals`);const e=document.getElementById(pre+'-st');if(e&&r.src)e.innerHTML+=r.src}
  else{PEND[pre]=r.subs;setPath('draft.'+pre.slice(5)+'.pend',r.subs);save();const e=document.getElementById(pre+'-st');if(e)e.innerHTML=pendHtml(pre)+(r.src||'')}}
@@ -778,10 +779,10 @@ Look the page up online and use the plan that’s there. If you can’t find it,
 ${text.slice(0,60000)}
 >>>`:`${c?'Our':'My'} plan is in the attached picture (“${name}”).`}
 
-Keep the plan’s content and order — don’t add things that aren’t in it, unless ${c?'our':'my'} requests ask for them. If it already has dates, use them. If it doesn’t, give each step a date starting today and spread them sensibly${o.end?' to finish by the end date':''}. Don’t ask questions.
+Keep the plan’s content and order — every day’s workout or task as its own daily step, with its details — and don’t add things that aren’t in it, unless ${c?'our':'my'} requests ask for them. If it already has dates, use them. If it doesn’t, give each step a date starting today and spread them sensibly${o.end?' to finish by the end date':''}. Don’t ask questions.
 Reply with ONLY the plan, as plain lines in exactly this format (one line per step, no other text):
-YYYY-MM-DD | weekly | what to do that week
-Use "weekly" for a week's step (date = the first day of that week), "daily" for one day, or "monthly" for a month (date = the 1st).`}
+YYYY-MM-DD | daily | what to do that day
+Make one "daily" step for each day that has something to do, with that day’s date and exactly what to do that day — never combine several days into one step. Use "weekly" (date = the first day of that week) only for something meant for the whole week, and "monthly" (date = the 1st) only for something meant for the whole month.`}
 function replaceUndone(g,subs){const prev=(g.subs||[]).map(y=>Object.assign({},y)),D=prev.filter(y=>stOf(y)),have=new Set(D.map(y=>y.kind+y.date+y.t)),add=subs.filter(y=>!have.has(y.kind+y.date+y.t));g.subsUndo={at:Date.now(),subs:prev,added:add.map(y=>y.id)};g.subs=D.concat(add);return {old:prev.length-D.length,n:add.length}}
 function parsePlan(txt){const out=[];let skip=0;String(txt||'').split(/\r?\n/).forEach(l=>{l=l.replace(/^[\s*\-•\d.)]*(?=\d{4}-)/,'').trim();if(!l)return;const m=l.match(/^(\d{4}-\d{2}-\d{2})\s*[|:–—-]?\s*(?:(monthly|weekly|daily|month|week|day)\s*[|:–—-]\s*)?(.+)$/i);if(!m){if(/[a-z]/i.test(l)&&!/^(here|sure|this|i |note|tip)/i.test(l))skip++;return}const k=(m[2]||'week').toLowerCase().replace(/ly$/,'').replace('dai','day');const kind=k.startsWith('mon')?'month':k.startsWith('d')?'day':'week';out.push({id:uid(),kind,date:subNorm(kind,m[1]),t:m[3].replace(/^[|:–—-]\s*/,'').trim().slice(0,200),done:false,note:''})});return {subs:out,skip}}
 function aiPrompt(o){const c=couple();return `Please make a step-by-step plan for ${c?'our':'my'} goal.
@@ -795,8 +796,8 @@ ${o.req}
 
 `:''}Spread the work out evenly so no week is too heavy, and keep it realistic. ${o.inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything about '+(c?'our':'my')+' requests is unclear, ask before making the plan.'}
 ${o.inApp?'Reply with ONLY the plan, as plain lines in exactly this format (one line per step, no other text):':'At the very end, give the plan as plain lines in exactly this format (one line per step, nothing else on those lines), so I can paste it into my goals app:'}
-YYYY-MM-DD | weekly | what to do that week
-Use "weekly" for a week's step (date = the first day of that week), "daily" for one day, or "monthly" for a month (date = the 1st).`}
+YYYY-MM-DD | daily | what to do that day
+Make one "daily" step for each day that has something to do, with that day’s date and exactly what to do that day — never combine several days into one step. Use "weekly" (date = the first day of that week) only for something meant for the whole week, and "monthly" (date = the 1st) only for something meant for the whole month.`}
 function aiText(b){if(b.dataset.mode==='edit'){const g=S.goals.find(x=>x.id===b.dataset.g),q=document.getElementById(b.dataset.p+'-req');return g?aiEditPrompt(g,q?q.value.trim():''):''}return aiPrompt(aiInfo(b))}
 function aiInfo(b){const p=b.dataset.p,g=b.dataset.g&&S.goals.find(x=>x.id===b.dataset.g);if(g){const r=relOfG(g);const q=document.getElementById(p+'-req');return {req:q?q.value.trim():'',title:g.title,end:g.end,plan:g.plan,area:r?(r.n+(g.noArea?'':' — '+C(g.cat).n)):''}}const rid=p.replace('ngai-',''),v=id=>{const e=document.getElementById(id+rid);return e?e.value.trim():''},cv=v('ngc-'),r=relById(rid),q=document.getElementById(p+'-req');return {req:q?q.value.trim():'',title:v('ngt-'),end:v('nge-'),plan:v('ngp-'),area:r?(r.n+(cv?' — '+C(cv).n:'')):''}}
 function aiEditPrompt(g,req,inApp){const c=couple(),L=(g.subs||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)),D=L.filter(x=>stOf(x)),U=L.filter(x=>!stOf(x)),ln=x=>`${x.date} | ${x.kind==='day'?'daily':x.kind==='month'?'monthly':'weekly'} | ${x.t}${stOf(x)&&stOf(x)!=='done'?` (${SSTL[stOf(x)].toLowerCase()})`:''}`;return `Please help me change the plan for ${c?'our':'my'} goal.
@@ -805,7 +806,12 @@ Today: ${dkey(today())}${g.end?`
 Finish by: ${g.end}`:''}${g.planReq?`
 ${c?'Our':'My'} original requests for this plan: ${g.planReq}`:''}
 
-What ${c?'we want':'I want'} changed (follow this closely):
+${g.planSrc?`The original plan these steps came from (use its details):
+<<<
+${g.planSrc}
+>>>
+
+`:''}What ${c?'we want':'I want'} changed (follow this closely):
 ${req||'(nothing written — ask me what to change)'}
 
 Steps already marked — keep these records exactly as they are and don’t move them. Any marked “not done” or “partly done” weren’t finished, so work what’s left of them into the new plan:
@@ -816,8 +822,8 @@ ${U.length?U.map(ln).join('\n'):'(none)'}
 
 Make the new plan start from today or later, spread evenly so no week is too heavy. ${inApp?'Don’t ask questions — make your best plan from what’s here.':'If anything is unclear, ask before making it.'}
 ${inApp?'Reply with ONLY the new not-done steps, as plain lines in exactly this format (no other text):':'At the very end, give ONLY the new not-done steps as plain lines in exactly this format, so I can paste them into my goals app:'}
-YYYY-MM-DD | weekly | what to do that week
-("weekly" date = first day of that week, "daily" = that day, "monthly" = the 1st).`}
+YYYY-MM-DD | daily | what to do that day
+Make one "daily" step for each day that has something to do, with that day’s date and exactly what to do that day — never combine several days into one step. Use "weekly" (date = the first day of that week) only for something meant for the whole week, and "monthly" (date = the 1st) only for something meant for the whole month.`}
 function aiLink(o){return 'https://claude.ai/new?q='+encodeURIComponent(aiPrompt(o))}
 function editTools(g){const pre='gae-'+g.id,U=(g.subs||[]).filter(x=>!stOf(x)).length;if(!(g.subs||[]).length&&!g.subsUndo)return '';const undo=g.subsUndo?`<p class="small" style="margin:10px 0 0">Changed your plan ${new Date(g.subsUndo.at).toLocaleDateString()}. <button class="link" type="button" data-act="aiundo" data-g="${g.id}">Undo that change</button></p>`:'';
  if(SAMPLE)return `<details class="aiplan"><summary>Change my plan with Claude</summary><div class="aibody">${U?`<label class="ql" for="${pre}-req" style="margin-top:4px">What should change?</label><textarea id="${pre}-req" rows="3" placeholder="e.g. I got behind on reading. Redo the rest of my plan so I catch up by the end date, but keep what I've already done the same."></textarea>
@@ -1228,7 +1234,7 @@ aimake(b){const pre=b.dataset.p,g=b.dataset.g&&S.goals.find(x=>x.id===b.dataset.
  aiRun(pre,aiPrompt(o),true,planEst(o.end)).then(r=>aiDeliver(pre,g,r))},
 aichange(b){const pre=b.dataset.p,g=S.goals.find(x=>x.id===b.dataset.g);if(!g)return;const q=document.getElementById(pre+'-req'),req=q?q.value.trim():'';if(!req){toast('Write what should change first');if(q)q.focus();return}
  aiRun(pre,aiEditPrompt(g,req,true),false,Math.max((g.subs||[]).filter(x=>!stOf(x)).length,g.end?planEst(g.end):0)).then(r=>{if(!r)return;if(!r.subs.length){const e=document.getElementById(pre+'-st');if(e)e.innerHTML='<p class="small">Claude didn\'t send any steps. Try again.</p>';return}const x=replaceUndone(g,r.subs);openId=g.id;save();render();toast(`Plan changed: ${x.old} unfinished steps replaced with ${x.n} new ones`)})},
-aipchange(b){const pre=b.dataset.p,L=pendGet(pre),q=document.getElementById(pre+'-chg'),req=q?q.value.trim():'';if(!L||!L.length)return;if(!req){toast('Write what should change first');if(q)q.focus();return}const o=aiInfo({dataset:{p:pre}});const fake={title:o.title,end:o.end,plan:o.plan,planReq:o.req,subs:L};
+aipchange(b){const pre=b.dataset.p,L=pendGet(pre),q=document.getElementById(pre+'-chg'),req=q?q.value.trim():'';if(!L||!L.length)return;if(!req){toast('Write what should change first');if(q)q.focus();return}const o=aiInfo({dataset:{p:pre}});const fake={title:o.title,end:o.end,plan:o.plan,planReq:o.req,subs:L,planSrc:((S.draft||{})[pre.slice(5)]||{}).src||''};
  aiRun(pre,aiEditPrompt(fake,req,true),true,Math.max(L.filter(x=>!stOf(x)).length,3)).then(r=>{if(!r){return}if(!r.subs.length){const e=document.getElementById(pre+'-st');if(e)e.innerHTML=pendHtml(pre)+'<p class="small">Claude didn\'t send any steps. Try again.</p>';return}const keep=L.filter(x=>stOf(x)),have=new Set(keep.map(y=>y.kind+y.date+y.t)),nw=keep.concat(r.subs.filter(y=>!have.has(y.kind+y.date+y.t))).sort((a,b)=>a.date.localeCompare(b.date));PEND[pre]=nw;setPath('draft.'+pre.slice(5)+'.pend',nw);save();const e=document.getElementById(pre+'-st');if(e)e.innerHTML=pendHtml(pre)+r.src;toast('Claude changed the steps')})},
 sumsave(){(S.setupLog=S.setupLog||[]).push(snapSession());save();render();toast('A copy of this session is saved')},
 sumprint(){try{window.print()}catch(e){toast('Use your browser’s Print to save it as a PDF')}},
@@ -1245,7 +1251,7 @@ lessgoal(b){const d=(S.draft||{})[b.dataset.v];if(d){delete d.more;if(!(d.t||'')
 ailink(b){const pre=b.dataset.p,g=b.dataset.g&&S.goals.find(x=>x.id===b.dataset.g),inp=document.getElementById(pre+'-lnk'),v=inp?inp.value.trim():'';const say=h=>{const e=document.getElementById(pre+'-st');if(e)e.innerHTML=h};if(!v){toast('Paste a link or your plan first');if(inp)inp.focus();return}
  say('<p class="small aiwait" style="margin:6px 0 0">Opening your link…</p>');
  readLink(v).then(got=>{const o=aiInfo({dataset:{p:pre,g:b.dataset.g}});if(g){const q=document.getElementById(pre+'-req');if(q)g.planReq=q.value.trim()}const n=((got.text||'').match(/\n/g)||[]).length;
-  return aiRun(pre,aiFilePrompt(o,got.name,got.text||''),!got.text,Math.max(6,Math.min(200,n/2|0)||12)).then(r=>{if(r&&!r.subs.length&&!got.text){say('<p class="small" style="margin:6px 0 0">Claude couldn’t open that page. Copy the plan from the page and paste it here instead.</p>');return}aiDeliver(pre,g,r);if(inp&&r&&r.subs.length)inp.value=''})})
+  keepSrc(pre,g,got.text);return aiRun(pre,aiFilePrompt(o,got.name,got.text||''),!got.text,Math.max(6,Math.min(200,n/2|0)||12)).then(r=>{if(r&&!r.subs.length&&!got.text){say('<p class="small" style="margin:6px 0 0">Claude couldn’t open that page. Copy the plan from the page and paste it here instead.</p>');return}aiDeliver(pre,g,r);if(inp&&r&&r.subs.length)inp.value=''})})
  .catch(e=>say(`<p class="small" style="margin:6px 0 0;color:var(--warn,#a44)">${esc(e&&e.msg||'Couldn’t open that link. Copy the plan and paste it here instead.')}</p>`))},
 lnktoggle(b){const x=document.getElementById(b.dataset.p+'-lnkbox');if(!x)return;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));if(!x.hidden){const t=document.getElementById(b.dataset.p+'-lnk');if(t)t.focus()}},
 substat(b){const [gid,sid]=b.dataset.sub.split('|'),g=S.goals.find(x=>x.id===gid),x=g&&(g.subs||[]).find(y=>y.id===sid);if(!x)return;x.st=nextSt(stOf(x));x.done=x.st==='done';openId=gid;save();render();const nb=document.querySelector(`[data-act=substat][data-sub="${gid}|${sid}"]`);if(nb)nb.focus()},
