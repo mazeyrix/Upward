@@ -376,7 +376,7 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20261231231703';
+const APP_VER='20261231231805';
 async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
@@ -693,7 +693,7 @@ function stTrial(){const pp=people();return `<h2>How would this feel?</h2><p cla
 ${field('tc','How will it feel when you reach these goals? How will it help your life and family — and what would that mean to you?')}
 <label class="ql">How ready are you to start, from 1 to 10?</label>${pp.map(p=>`<div>${pp.length>1?`<span class="who">${nm(p)}</span> `:''}<b><output id="ready${p}Out">${S.ready[p]||5}</output> / 10</b><input type="range" id="ready${p}" aria-label="Readiness ${nm(p)}" min="1" max="10" data-k="ready.${p}" value="${S.ready[p]||5}"></div>`).join('')}
 ${field('t4','Why not a lower number?','What’s already pulling you toward this?')}
-<div class="card soft" style="margin-top:22px"><h3>Have a question or concern?</h3><p class="small">That’s normal — it means you’re taking this seriously. Tap one to talk it through.</p><div class="chips">${CONCERNS.map(x=>`<button class="chip" data-act="ask" data-v="${x.id}">${x.l}</button>`).join('')}</div></div>
+<details class="aiplan qbox" style="margin-top:22px"><summary>Have a question or concern?</summary><div class="aibody"><p class="small" style="margin:0 0 8px">That’s normal — it means you’re taking this seriously. Tap one to talk it through.</p><div class="chips">${CONCERNS.map(x=>`<button class="chip" data-act="ask" data-v="${x.id}">${x.l}</button>`).join('')}</div></div></details>
 <div class="row" style="margin-top:22px"><button class="btn" data-act="gostep" data-v="close">I’m ready — let’s commit</button></div>`}
 
 const CONCERNS=[
