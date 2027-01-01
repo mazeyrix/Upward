@@ -264,7 +264,7 @@ table.week{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
 body{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#view{flex:1 0 auto}footer{border-top:1px solid var(--line);margin-top:32px;padding:16px 0 18px;font-size:13.5px;color:var(--mut)}footer p{margin:0}
 </style>
 
-<footer><div class="wrap"><p><b>Educational only — not professional advice.</b> You are responsible for your own choices. <button class="link" data-go="prefs">Full disclaimer</button></p></div></footer>
+<footer><div class="wrap"><p><b>Educational only — not professional advice.</b> You are responsible for your own choices. <button class="link" data-go="prefs">Full disclaimer</button> <span id="appver"></span></p></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -379,8 +379,8 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20270101043811';
-let updWait=false;async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER||m[1]==='dev')return;
+const APP_VER='20270101044249';
+let updWait=false;async function checkUpdate(manual){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER||m[1]==='dev'){if(manual===true)toast('You have the newest version');return}
  const a=document.activeElement;if(document.visibilityState==='visible'&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(!updWait){updWait=true;a.addEventListener('blur',()=>{updWait=false;setTimeout(checkUpdate,400)},{once:true})}return}
  save();clearTimeout(sbT);if(typeof sb!=='undefined'&&sb&&sbUser&&sbReady&&S.updated!==syncGet().t)await cloudPush();
  location.replace(location.pathname+'?v='+m[1]+location.hash)}catch(e){}}
@@ -1441,6 +1441,7 @@ wsave(){wzMakeGoal('idea');S.wiz=null;S.goalTab='idea';save();go('overview');toa
 tclear(){S.todos=S.todos.filter(t=>!t.done);save();render()},
 del(b){const i=S.goals.findIndex(g=>g.id===b.dataset.v);if(i<0)return;const g=S.goals[i];(S.removed=S.removed||[]).push({at:Date.now(),i,g:JSON.parse(JSON.stringify(g))});S.removed=S.removed.slice(-100);S.goals.splice(i,1);EDOPEN.delete(g.id);save();render();toastUndo(`Removed “${String(g.title).slice(0,40)}”`,g.id)},
 undel(b){const L=S.removed||[],k=L.map(x=>x.g.id).lastIndexOf(b.dataset.v);if(k<0)return;const x=L.splice(k,1)[0];if(!S.goals.some(g=>g.id===x.g.id))S.goals.splice(Math.min(x.i,S.goals.length),0,x.g);$('#toast').classList.remove('on');save();render();toast('Put back')},
+chkupd(){checkUpdate(true)},
 gedit(b){const id=b.dataset.v;EDOPEN.has(id)?EDOPEN.delete(id):EDOPEN.add(id);render();if(EDOPEN.has(id)){const e=document.getElementById('ed-t-'+id);if(e)e.focus()}},
 tdel(b){S.todos=S.todos.filter(t=>t.id!==b.dataset.v);save();render()},
 tab(b){S.planTab=b.dataset.v;save();render()},
@@ -1483,7 +1484,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.classList.contains('todoform')){const t=$('#todoT').value.trim();if(!t)return;S.todos.push({id:uid(),t,due:$('#todoD').value,time:$('#todoTm').value,done:false});save();render();toast('To-do added')}
  if(f.classList.contains('schedform')){const t=$('#schT').value.trim();if(!t)return;const k=dkey(today());S.day[k]=S.day[k]||{};(S.day[k].sched=S.day[k].sched||[]).push({id:uid(),time:$('#schTm').value,t,mins:30});save();render()}});
 
-function boot(d){const l=loadLocal();if(l){try{S=Object.assign(fresh(),l)}catch(e){}safeOnBoot()}else{try{localStorage.setItem('upward-ver',APP_VER)}catch(e){}}let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb();connectCloud();setTimeout(checkUpdate,1500);if(STANDALONE){addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});setInterval(checkUpdate,10*60*1000)}(async()=>{try{if(self.claude&&self.claude.use){self.claude.use('mcp').then(m=>{MCP=m}).catch(()=>{});const sm=await self.claude.use('sample');if(sm){SAMPLE=sm;if(![...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.dataset.k&&!e.dataset.f&&e.type!=='date'&&e.type!=='checkbox'))render()}}}catch(e){}})()}
+function boot(d){const l=loadLocal();if(l){try{S=Object.assign(fresh(),l)}catch(e){}safeOnBoot()}else{try{localStorage.setItem('upward-ver',APP_VER)}catch(e){}}let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb();connectCloud();setTimeout(checkUpdate,1500);{const e=document.getElementById('appver'),v=APP_VER;if(e&&STANDALONE&&/^\d{14}$/.test(v)){const d=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));e.innerHTML=`· Version ${d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · <button class="link" data-act="chkupd">Check for update</button>`}}if(STANDALONE){addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});setInterval(checkUpdate,10*60*1000)}(async()=>{try{if(self.claude&&self.claude.use){self.claude.use('mcp').then(m=>{MCP=m}).catch(()=>{});const sm=await self.claude.use('sample');if(sm){SAMPLE=sm;if(![...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.dataset.k&&!e.dataset.f&&e.type!=='date'&&e.type!=='checkbox'))render()}}}catch(e){}})()}
 const H=self.claude&&self.claude.hot;if(H&&H.snapshot)H.snapshot(()=>S);
 if(H&&H.ready)H.ready(boot);else boot(H&&H.data||{});
 }
