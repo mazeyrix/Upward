@@ -379,8 +379,11 @@ function cloudCard(){if(!STANDALONE||!SB_KEY)return '';
  return `<div class="card"><h3>Your account</h3>${inner}${sbMsg?`<p class="small" style="color:var(--btn)">${esc(sbMsg)}</p>`:''}</div>`}
 
 // Auto-update: on the website, check for a newer version when the app opens or comes back to the screen
-const APP_VER='20270101031842';
-async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(m&&m[1]!==APP_VER){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value){toast('A new version of Upward is ready — it will load next time you open the app');return}location.reload()}}catch(e){}}
+const APP_VER='20270101043811';
+let updWait=false;async function checkUpdate(){if(!STANDALONE||APP_VER==='dev')return;try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VER='([^']+)'/);if(!m||m[1]===APP_VER||m[1]==='dev')return;
+ const a=document.activeElement;if(document.visibilityState==='visible'&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){if(!updWait){updWait=true;a.addEventListener('blur',()=>{updWait=false;setTimeout(checkUpdate,400)},{once:true})}return}
+ save();clearTimeout(sbT);if(typeof sb!=='undefined'&&sb&&sbUser&&sbReady&&S.updated!==syncGet().t)await cloudPush();
+ location.replace(location.pathname+'?v='+m[1]+location.hash)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();const a=document.activeElement;if(sbUser&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))cloudPull(true)}});
 const couple=()=>S.mode==='couple';
 const people=()=>couple()?[0,1]:[0];
@@ -1480,7 +1483,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
  if(f.classList.contains('todoform')){const t=$('#todoT').value.trim();if(!t)return;S.todos.push({id:uid(),t,due:$('#todoD').value,time:$('#todoTm').value,done:false});save();render();toast('To-do added')}
  if(f.classList.contains('schedform')){const t=$('#schT').value.trim();if(!t)return;const k=dkey(today());S.day[k]=S.day[k]||{};(S.day[k].sched=S.day[k].sched||[]).push({id:uid(),time:$('#schTm').value,t,mins:30});save();render()}});
 
-function boot(d){const l=loadLocal();if(l){try{S=Object.assign(fresh(),l)}catch(e){}safeOnBoot()}else{try{localStorage.setItem('upward-ver',APP_VER)}catch(e){}}let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb();connectCloud();setTimeout(checkUpdate,1500);(async()=>{try{if(self.claude&&self.claude.use){self.claude.use('mcp').then(m=>{MCP=m}).catch(()=>{});const sm=await self.claude.use('sample');if(sm){SAMPLE=sm;if(![...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.dataset.k&&!e.dataset.f&&e.type!=='date'&&e.type!=='checkbox'))render()}}}catch(e){}})()}
+function boot(d){const l=loadLocal();if(l){try{S=Object.assign(fresh(),l)}catch(e){}safeOnBoot()}else{try{localStorage.setItem('upward-ver',APP_VER)}catch(e){}}let base=l;if(d&&d.v&&(!l||d.updated>l.updated))base=d;if(base)S=Object.assign(fresh(),base);migrate();render();connectDb();connectCloud();setTimeout(checkUpdate,1500);if(STANDALONE){addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});setInterval(checkUpdate,10*60*1000)}(async()=>{try{if(self.claude&&self.claude.use){self.claude.use('mcp').then(m=>{MCP=m}).catch(()=>{});const sm=await self.claude.use('sample');if(sm){SAMPLE=sm;if(![...document.querySelectorAll('input,textarea')].some(e=>e.value&&!e.dataset.k&&!e.dataset.f&&e.type!=='date'&&e.type!=='checkbox'))render()}}}catch(e){}})()}
 const H=self.claude&&self.claude.hot;if(H&&H.snapshot)H.snapshot(()=>S);
 if(H&&H.ready)H.ready(boot);else boot(H&&H.data||{});
 }
